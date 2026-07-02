@@ -1,5 +1,7 @@
 #include "steamitemlistmodel.h"
 
+#include <QCollator>
+
 SteamItemListModel::SteamItemListModel(QObject *parent)
     : QAbstractListModel(parent)
 {
@@ -61,6 +63,15 @@ QHash<int, QByteArray> SteamItemListModel::roleNames() const
 
 void SteamItemListModel::setApps(QVector<AppInfo> apps)
 {
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+
+    std::sort(apps.begin(), apps.end(),
+      [&collator](const AppInfo &a, const AppInfo &b)
+      {
+          return collator.compare(a.name, b.name) < 0;
+      });
+
     beginResetModel();
     m_apps = std::move(apps);
     endResetModel();
