@@ -5,41 +5,29 @@ import "qml"
 
 ApplicationWindow {
     id: window
-    width: 900
-    height: 600
+    width: 540
+    height: 680
     visible: true
-    title: "Steam Cleaner"
+    title: "BarrySteamCleaner"
 
     Component.onCompleted: SteamManager.scan()
-
-    property var colWidths: [120, 250, 80, 120, 120]
-    property var colTitles: ["App ID", "Name", "Type", "Shader", "Compat"]
 
     Rectangle {
         id: topBar
         height: 48
+        anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
-
         color: palette.window
 
         RowLayout {
             anchors.fill: parent
             anchors.margins: 8
-            spacing: 8
 
             Item { Layout.fillWidth: true }
 
-            BusyIndicator {
-                running: SteamManager.scanning
-                visible: running
-                Layout.alignment: Qt.AlignVCenter
-            }
-
             IconButton {
                 iconKind: "\uf021"
-                ToolTip.visible: hovered
                 ToolTip.text: "Rescan Steam libraries"
                 enabled: !SteamManager.scanning
                 onClicked: SteamManager.scan()
@@ -47,107 +35,202 @@ ApplicationWindow {
         }
     }
 
-    Item {
+    Rectangle {
+        id: stickyHeader
+        height: 28
         anchors.top: topBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+
+        z: 10
+        color: palette.window
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+
+            Text {
+                text: "Apps"
+                color: palette.text
+                font.bold: true
+                font.pixelSize: 12
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+        }
+    }
+
+    ListView {
+        id: list
+        anchors.top: stickyHeader.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
 
-        Rectangle {
-            id: header
-            height: 36
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
+        model: SteamManager.model
+        clip: true
+        spacing: 8
 
-            z: 10
-            color: palette.mid
+        leftMargin: 8
+        rightMargin: 8
+        topMargin: 8
+        bottomMargin: 8
 
-            Row {
+        delegate: Rectangle {
+            width: list.width - 16
+            height: 92
+            radius: 10
+            smooth: true
+
+            color: hovered
+                   ? Qt.darker(palette.highlight, 1.20)
+                   : palette.base
+            border.color: Qt.rgba(1, 1, 1, 0.06)
+            border.width: 1
+
+            property bool hovered: false
+
+            MouseArea {
                 anchors.fill: parent
-                anchors.margins: 8
-                spacing: 0
-
-                Repeater {
-                    model: colTitles
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: colWidths[index]
-                        height: header.height
-                        color: "transparent"
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
-                            color: palette.text
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-                    }
-                }
+                hoverEnabled: true
+                onEntered: parent.hovered = true
+                onExited: parent.hovered = false
             }
-        }
 
-        TableView {
-            id: table
-            anchors.top: header.bottom
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
+            required property string appId
+            required property string name
+            required property int type
+            required property int shaderSize
+            required property int compatSize
 
-            z: 1
-            clip: true
+            // LEFT SIDE
+            Column {
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                width: parent.width * 0.65
 
-            model: SteamManager.model
+                Text {
+                    text: name
+                    color: palette.text
+                    font.pixelSize: 16
+                    elide: Text.ElideRight
+                }
 
-            delegate: Item {
-                implicitHeight: 36
-                implicitWidth: table.width
-
-                required property string appId
-                required property string name
-                required property int type
-                required property int shaderSize
-                required property int compatSize
-                required property int row
-                required property int column
-
-                property var values: [appId, name, type, shaderSize, compatSize]
+                Text {
+                    text: appId
+                    color: palette.text
+                    opacity: 0.7
+                    font.pixelSize: 12
+                }
 
                 Rectangle {
-                    visible: column === 0
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    x: 0
-                    width: table.width
-                    z: -1
+                    width: 90
+                    height: 18
+                    radius: 4
 
-                    color: row % 2 === 0
-                           ? palette.base
-                           : palette.alternateBase
-                }
-
-                Repeater {
-                    model: values.length
+                    color: type === 0 ? "#2d6cdf"
+                         : type === 1 ? "#4caf50"
+                         : "#9e9e9e"
 
                     Text {
-                        x: {
-                            let offset = 0
-                            for (let i = 0; i < index; i++)
-                                offset += colWidths[i]
-                            return offset + 8
-                        }
+                        anchors.centerIn: parent
+                        text: type === 0 ? "Steam"
+                             : type === 1 ? "Non-Steam"
+                             : "Orphan"
 
-                        width: colWidths[index]
-                        anchors.verticalCenter: parent.verticalCenter
-
-                        text: values[index]
-                        color: palette.text
-                        elide: Text.ElideRight
+                        color: "white"
+                        font.pixelSize: 11
                     }
                 }
             }
+
+            // RIGHT SIDE
+            Column {
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                width: 140
+
+                Text {
+                    text: formatBytes(compatSize)
+                    color: palette.text
+                    font.pixelSize: 14
+                    horizontalAlignment: Text.AlignRight
+                    width: parent.width
+                }
+
+                Text {
+                    text: formatBytes(shaderSize)
+                    color: palette.text
+                    opacity: 0.7
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignRight
+                    width: parent.width
+                }
+            }
         }
+
+        Item {
+            anchors.fill: parent
+            visible: !SteamManager.scanning && list.count === 0
+
+            Column {
+                anchors.centerIn: parent
+                spacing: 8
+
+                Text {
+                    text: "No Steam data found"
+                    color: palette.text
+                    opacity: 0.7
+                    font.pixelSize: 16
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+
+                Text {
+                    text: "Try rescanning your libraries"
+                    color: palette.text
+                    opacity: 0.5
+                    font.pixelSize: 12
+                }
+            }
+        }
+    }
+
+    Item {
+        anchors.fill: parent
+        z: 999
+        visible: SteamManager.scanning
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0, 0, 0, 0.4)
+        }
+
+        BusyIndicator {
+            anchors.centerIn: parent
+            running: true
+            width: 64
+            height: 64
+        }
+    }
+
+    // ----------------------------
+    // Helpers
+    // ----------------------------
+    function formatBytes(bytes) {
+        if (!bytes || bytes === 0)
+            return "0 B";
+
+        const k = 1024;
+        const sizes = ["B", "KB", "MB", "GB", "TB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+        return (bytes / Math.pow(k, i)).toFixed(1) + " " + sizes[i];
     }
 }
