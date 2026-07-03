@@ -25,7 +25,21 @@ ApplicationWindow {
             anchors.fill: parent
             anchors.margins: 8
 
-            Item { Layout.fillWidth: true }
+            ComboBox {
+                id: filterBox
+                enabled: !SteamManager.scanning
+                model: ["All", "Has Data", "Steam", "Non-Steam", "Orphan"]
+                currentIndex: SteamManager.model.filter
+                onCurrentIndexChanged: SteamManager.model.filter = currentIndex
+
+                Layout.preferredWidth: 110
+                Layout.maximumWidth: Layout.preferredWidth
+                Layout.minimumWidth: Layout.preferredWidth
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
 
             IconButton {
                 iconKind: "\uf021"
@@ -36,37 +50,9 @@ ApplicationWindow {
         }
     }
 
-    Rectangle {
-        id: stickyHeader
-        height: 28
-        anchors.top: topBar.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-
-        z: 10
-        color: palette.window
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-
-            Text {
-                text: "Apps"
-                color: palette.text
-                font.bold: true
-                font.pixelSize: 12
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-        }
-    }
-
     ListView {
         id: list
-        anchors.top: stickyHeader.bottom
+        anchors.top: topBar.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -86,9 +72,7 @@ ApplicationWindow {
             radius: 10
             smooth: true
 
-            color: hovered
-                   ? Qt.darker(palette.highlight, 1.20)
-                   : palette.base
+            color: hovered ? Qt.darker(palette.highlight, 1.20) : palette.base
             border.color: Qt.rgba(1, 1, 1, 0.06)
             border.width: 1
 
@@ -135,15 +119,11 @@ ApplicationWindow {
                     height: 18
                     radius: 4
 
-                    color: type === 0 ? "#2d6cdf"
-                         : type === 1 ? "#4caf50"
-                         : "#9e9e9e"
+                    color: type === 0 ? "#2d6cdf" : type === 1 ? "#4caf50" : "#9e9e9e"
 
                     Text {
                         anchors.centerIn: parent
-                        text: type === 0 ? "Steam"
-                             : type === 1 ? "Non-Steam"
-                             : "Orphan"
+                        text: type === 0 ? "Steam" : type === 1 ? "Non-Steam" : "Orphan"
 
                         color: "white"
                         font.pixelSize: 11

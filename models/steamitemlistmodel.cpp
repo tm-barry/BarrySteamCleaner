@@ -63,16 +63,68 @@ QHash<int, QByteArray> SteamItemListModel::roleNames() const
 
 void SteamItemListModel::setApps(QVector<AppInfo> apps)
 {
+    // sort first
     QCollator collator;
     collator.setCaseSensitivity(Qt::CaseInsensitive);
 
     std::sort(apps.begin(), apps.end(),
-      [&collator](const AppInfo &a, const AppInfo &b)
-      {
-          return collator.compare(a.name, b.name) < 0;
-      });
+              [&collator](const AppInfo &a, const AppInfo &b)
+              {
+                  return collator.compare(a.name, b.name) < 0;
+              });
 
+    m_allApps = std::move(apps);
+
+    applyFilter();
+}
+
+void SteamItemListModel::setFilter(Filter filter)
+{
+    if (m_filter == filter)
+        return;
+
+    m_filter = filter;
+
+    applyFilter();
+
+    emit filterChanged();
+}
+
+void SteamItemListModel::applyFilter()
+{
     beginResetModel();
-    m_apps = std::move(apps);
+
+    m_apps.clear();
+
+    for (const auto &app : std::as_const(m_allApps)) {
+
+        switch (m_filter) {
+
+        case All:
+            m_apps.push_back(app);
+            break;
+
+        case HasData:
+            if(app.hasCache())
+                m_apps.push_back(app);
+            break;
+
+        case Steam:
+            if (app.type == AppInfo::Type::Steam)
+                m_apps.push_back(app);
+            break;
+
+        case NonSteam:
+            if (app.type == AppInfo::Type::Shortcut)
+                m_apps.push_back(app);
+            break;
+
+        case Orphan:
+            if (app.type == AppInfo::Type::Orphan)
+                m_apps.push_back(app);
+            break;
+        }
+    }
+
     endResetModel();
 }
