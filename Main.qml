@@ -50,8 +50,9 @@ ApplicationWindow {
             }
 
             IconButton {
-                iconKind: SteamManager.model.sortDescending ? "\uf062" : "\uf063"
+                iconKind: SteamManager.model.sortDescending ? "\uf063" : "\uf062"
                 ToolTip.text: SteamManager.model.sortDescending ? "Sort descending" : "Sort ascending"
+                ToolTip.visible: hovered && enabled
                 enabled: !SteamManager.scanning
                 onClicked: {
                     SteamManager.model.sortDescending = !SteamManager.model.sortDescending;
@@ -65,6 +66,7 @@ ApplicationWindow {
             IconButton {
                 iconKind: "\uf021"
                 ToolTip.text: "Rescan Steam libraries"
+                ToolTip.visible: hovered && enabled
                 enabled: !SteamManager.scanning
                 onClicked: SteamManager.scan()
             }
