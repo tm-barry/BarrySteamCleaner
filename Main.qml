@@ -6,6 +6,7 @@ import "qml"
 ApplicationWindow {
     id: window
     width: 540
+    minimumWidth: 350
     height: 680
     visible: true
     title: "BarrySteamCleaner"
@@ -72,7 +73,7 @@ ApplicationWindow {
 
         model: SteamManager.model
         clip: true
-        spacing: 8
+        spacing: 5
 
         leftMargin: 8
         rightMargin: 8
@@ -112,13 +113,14 @@ ApplicationWindow {
                 anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                width: parent.width * 0.65
+                width: parent.width
 
                 Text {
                     text: name
                     color: palette.text
                     font.pixelSize: 16
                     elide: Text.ElideRight
+                    width: parent.width - 20
                 }
 
                 Text {
@@ -153,25 +155,43 @@ ApplicationWindow {
             Column {
                 anchors.right: parent.right
                 anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
-                width: 140
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 8
 
-                Text {
-                    text: formatBytes(compatSize)
-                    color: palette.text
-                    font.pixelSize: 14
-                    horizontalAlignment: Text.AlignRight
-                    width: parent.width
-                }
+                GridLayout {
+                    columns: 2
+                    columnSpacing: 6
+                    rowSpacing: 2
 
-                Text {
-                    text: formatBytes(shaderSize)
-                    color: palette.text
-                    opacity: 0.7
-                    font.pixelSize: 12
-                    horizontalAlignment: Text.AlignRight
-                    width: parent.width
+                    Text {
+                        text: formatBytes(compatSize)
+                        color: palette.text
+                        font.pixelSize: 14
+                        horizontalAlignment: Text.AlignRight
+                        Layout.alignment: Qt.AlignRight
+                    }
+
+                    Text {
+                        text: "/compatdata"
+                        color: palette.text
+                        opacity: 0.6
+                        font.pixelSize: 11
+                    }
+
+                    Text {
+                        text: formatBytes(shaderSize)
+                        color: palette.text
+                        font.pixelSize: 14
+                        horizontalAlignment: Text.AlignRight
+                        Layout.alignment: Qt.AlignRight
+                    }
+
+                    Text {
+                        text: "/shadercache"
+                        color: palette.text
+                        opacity: 0.6
+                        font.pixelSize: 11
+                    }
                 }
             }
         }
