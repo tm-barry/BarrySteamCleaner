@@ -113,6 +113,8 @@ ApplicationWindow {
             required property int type
             required property int shaderSize
             required property int compatSize
+            required property bool hasShaderCache
+            required property bool hasCompatData
 
             // LEFT SIDE
             Column {
@@ -169,6 +171,7 @@ ApplicationWindow {
                     Text {
                         text: formatBytes(compatSize)
                         color: palette.text
+                        opacity: hasCompatData ? 1 : 0.5
                         font.pixelSize: 14
                         horizontalAlignment: Text.AlignRight
                         Layout.alignment: Qt.AlignRight
@@ -177,13 +180,14 @@ ApplicationWindow {
                     Text {
                         text: "/compatdata"
                         color: palette.text
-                        opacity: 0.6
+                        opacity: hasCompatData ? 0.6 : 0.3
                         font.pixelSize: 11
                     }
 
                     Text {
                         text: formatBytes(shaderSize)
                         color: palette.text
+                        opacity: hasShaderCache ? 1 : 0.5
                         font.pixelSize: 14
                         horizontalAlignment: Text.AlignRight
                         Layout.alignment: Qt.AlignRight
@@ -192,7 +196,7 @@ ApplicationWindow {
                     Text {
                         text: "/shadercache"
                         color: palette.text
-                        opacity: 0.6
+                        opacity: hasShaderCache ? 0.6 : 0.3
                         font.pixelSize: 11
                     }
                 }
