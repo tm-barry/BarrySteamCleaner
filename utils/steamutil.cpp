@@ -246,8 +246,9 @@ QString SteamUtil::resolveAppName(const QString &steamRoot, const QString &appId
         return name;
     }
 
-    s_nameCache.insert(appId, QString());
-    return QString("Unknown (%1)").arg(appId);
+    name = QString("Unknown (%1)").arg(appId);
+    s_nameCache.insert(appId, name);
+    return name;
 }
 
 // ------------------------------
