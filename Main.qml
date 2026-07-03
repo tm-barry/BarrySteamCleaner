@@ -37,6 +37,27 @@ ApplicationWindow {
                 Layout.minimumWidth: Layout.preferredWidth
             }
 
+            ComboBox {
+                id: sortByBox
+                enabled: !SteamManager.scanning
+                model: ["Name", "AppId", "Compat Size", "Shader Size"]
+                currentIndex: SteamManager.model.sortBy
+                onCurrentIndexChanged: SteamManager.model.sortBy = currentIndex
+
+                Layout.preferredWidth: 115
+                Layout.maximumWidth: Layout.preferredWidth
+                Layout.minimumWidth: Layout.preferredWidth
+            }
+
+            IconButton {
+                iconKind: SteamManager.model.sortDescending ? "\uf062" : "\uf063"
+                ToolTip.text: SteamManager.model.sortDescending ? "Sort descending" : "Sort ascending"
+                enabled: !SteamManager.scanning
+                onClicked: {
+                    SteamManager.model.sortDescending = !SteamManager.model.sortDescending;
+                }
+            }
+
             Item {
                 Layout.fillWidth: true
             }

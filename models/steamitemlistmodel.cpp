@@ -63,19 +63,80 @@ QHash<int, QByteArray> SteamItemListModel::roleNames() const
 
 void SteamItemListModel::setApps(QVector<AppInfo> apps)
 {
-    // sort first
+    m_allApps = std::move(apps);
+    rebuild();
+}
+
+void SteamItemListModel::rebuild()
+{
+    QVector<AppInfo> next;
+    next.reserve(m_allApps.size());
+
+    // Filter
+    for (const auto &app : std::as_const(m_allApps)) {
+
+        switch (m_filter) {
+
+        case All:
+            next.push_back(app);
+            break;
+
+        case HasData:
+            if (app.hasCache())
+                next.push_back(app);
+            break;
+
+        case Steam:
+            if (app.type == AppInfo::Type::Steam)
+                next.push_back(app);
+            break;
+
+        case NonSteam:
+            if (app.type == AppInfo::Type::Shortcut)
+                next.push_back(app);
+            break;
+
+        case Orphan:
+            if (app.type == AppInfo::Type::Orphan)
+                next.push_back(app);
+            break;
+        }
+    }
+
+    // Sort
     QCollator collator;
     collator.setCaseSensitivity(Qt::CaseInsensitive);
 
-    std::sort(apps.begin(), apps.end(),
-              [&collator](const AppInfo &a, const AppInfo &b)
-              {
-                  return collator.compare(a.name, b.name) < 0;
+    auto lessThan = [&](const AppInfo &a, const AppInfo &b) -> bool
+    {
+        switch (m_sortBy) {
+
+        case SortBy::Name:
+            return collator.compare(a.name, b.name) < 0;
+
+        case SortBy::AppId:
+            return a.appId < b.appId;
+
+        case SortBy::CompatSize:
+            return a.compatSize < b.compatSize;
+
+        case SortBy::ShaderSize:
+            return a.shaderSize < b.shaderSize;
+
+        default:
+            return false;
+        }
+    };
+
+    std::sort(next.begin(), next.end(),
+              [&](const AppInfo &a, const AppInfo &b) {
+                  return m_sortDescending ? lessThan(b, a)
+                                          : lessThan(a, b);
               });
 
-    m_allApps = std::move(apps);
-
-    applyFilter();
+    beginResetModel();
+    m_apps = std::move(next);
+    endResetModel();
 }
 
 void SteamItemListModel::setFilter(Filter filter)
@@ -84,47 +145,29 @@ void SteamItemListModel::setFilter(Filter filter)
         return;
 
     m_filter = filter;
-
-    applyFilter();
-
     emit filterChanged();
+
+    rebuild();
 }
 
-void SteamItemListModel::applyFilter()
+void SteamItemListModel::setSortBy(SortBy sortBy)
 {
-    beginResetModel();
+    if (m_sortBy == sortBy)
+        return;
 
-    m_apps.clear();
+    m_sortBy = sortBy;
+    emit sortByChanged();
 
-    for (const auto &app : std::as_const(m_allApps)) {
+    rebuild();
+}
 
-        switch (m_filter) {
+void SteamItemListModel::setSortDescending(bool sortDescending)
+{
+    if (m_sortDescending == sortDescending)
+        return;
 
-        case All:
-            m_apps.push_back(app);
-            break;
+    m_sortDescending = sortDescending;
+    emit sortDescendingChanged();
 
-        case HasData:
-            if(app.hasCache())
-                m_apps.push_back(app);
-            break;
-
-        case Steam:
-            if (app.type == AppInfo::Type::Steam)
-                m_apps.push_back(app);
-            break;
-
-        case NonSteam:
-            if (app.type == AppInfo::Type::Shortcut)
-                m_apps.push_back(app);
-            break;
-
-        case Orphan:
-            if (app.type == AppInfo::Type::Orphan)
-                m_apps.push_back(app);
-            break;
-        }
-    }
-
-    endResetModel();
+    rebuild();
 }

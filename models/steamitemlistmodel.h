@@ -11,6 +11,8 @@ class SteamItemListModel : public QAbstractListModel
     Q_OBJECT
 
     Q_PROPERTY(Filter filter READ filter WRITE setFilter NOTIFY filterChanged)
+    Q_PROPERTY(SortBy sortBy READ sortBy WRITE setSortBy NOTIFY sortByChanged)
+    Q_PROPERTY(bool sortDescending READ sortDescending WRITE setSortDescending NOTIFY sortDescendingChanged)
 
 public:
     enum Filter {
@@ -21,6 +23,14 @@ public:
         Orphan
     };
     Q_ENUM(Filter)
+
+    enum SortBy {
+        Name,
+        AppId,
+        CompatSize,
+        ShaderSize
+    };
+    Q_ENUM(SortBy)
 
     enum Roles {
         AppIdRole = Qt::UserRole + 1,
@@ -45,15 +55,25 @@ public:
     Filter filter() const { return m_filter; }
     void setFilter(Filter filter);
 
+    SortBy sortBy() const { return m_sortBy; }
+    void setSortBy(SortBy sortBy);
+
+    bool sortDescending() const { return m_sortDescending; }
+    void setSortDescending(bool sortDescending);
+
 signals:
     void filterChanged();
+    void sortByChanged();
+    void sortDescendingChanged();
 
 private:
     QVector<AppInfo> m_allApps;
     QVector<AppInfo> m_apps;
     Filter m_filter = All;
+    SortBy m_sortBy = Name;
+    bool m_sortDescending = false;
 
-    void applyFilter();
+    void rebuild();
 };
 
 #endif // STEAMITEMLISTMODEL_H
