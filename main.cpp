@@ -1,12 +1,14 @@
 #include "managers/steammanager.h"
 
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    app.setWindowIcon(QIcon(":/assets/icons/barrysteamcleaner.svg"));
 
     QQmlApplicationEngine engine;
 
