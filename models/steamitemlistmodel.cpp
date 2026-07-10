@@ -46,6 +46,64 @@ QStringList SteamItemListModel::appIds() const
     return ids;
 }
 
+void SteamItemListModel::toggleSelected(const QString &appId)
+{
+    if (m_selectedApps.contains(appId))
+        m_selectedApps.remove(appId);
+    else
+        m_selectedApps.insert(appId);
+
+    // Update only this row
+    for (int i = 0; i < m_apps.size(); ++i) {
+        if (m_apps.at(i).appId == appId) {
+            QModelIndex index = createIndex(i, 0);
+            emit dataChanged(index, index, {SelectedRole});
+            break;
+        }
+    }
+
+    emit selectedChanged();
+}
+
+void SteamItemListModel::selectAll()
+{
+    for (const auto &app : std::as_const(m_apps)) {
+        m_selectedApps.insert(app.appId);
+    }
+
+    if (!m_apps.isEmpty()) {
+        emit dataChanged(
+            index(0, 0),
+            index(m_apps.size() - 1, 0),
+            {SelectedRole}
+            );
+    }
+
+    emit selectedChanged();
+}
+
+void SteamItemListModel::deselectAll()
+{
+    for (const auto &app : std::as_const(m_apps)) {
+        m_selectedApps.remove(app.appId);
+    }
+
+    if (!m_apps.isEmpty()) {
+        emit dataChanged(
+            index(0, 0),
+            index(m_apps.size() - 1, 0),
+            {SelectedRole}
+            );
+    }
+
+    emit selectedChanged();
+}
+
+bool SteamItemListModel::isSelected(const QString &appId) const
+{
+    return m_selectedApps.contains(appId);
+}
+
 int SteamItemListModel::rowCount(const QModelIndex &) const
 {
     return m_apps.size();
@@ -83,6 +141,8 @@ QVariant SteamItemListModel::data(const QModelIndex &index, int role) const
         return app.hasShaderCache();
     case HasCompatDataRole:
         return app.hasCompatData();
+    case SelectedRole:
+        return m_selectedApps.contains(app.appId);
     default:
         return {};
     }
@@ -102,7 +162,8 @@ QHash<int, QByteArray> SteamItemListModel::roleNames() const
         {ShaderSizeRole, "shaderSize"},
         {CompatSizeRole, "compatSize"},
         {HasShaderCacheRole, "hasShaderCache"},
-        {HasCompatDataRole, "hasCompatData"}
+        {HasCompatDataRole, "hasCompatData"},
+        {SelectedRole, "selected"}
     };
 }
 
@@ -216,4 +277,35 @@ void SteamItemListModel::setSortDescending(bool sortDescending)
     emit sortDescendingChanged();
 
     rebuild();
+}
+
+int SteamItemListModel::selectedCount() const
+{
+    return m_selectedApps.size();
+}
+
+qulonglong SteamItemListModel::selectedCompatSize() const
+{
+    qulonglong total = 0;
+
+    for (const auto &app : std::as_const(m_allApps)) {
+        if (m_selectedApps.contains(app.appId)) {
+            total += app.compatSize;
+        }
+    }
+
+    return total;
+}
+
+qulonglong SteamItemListModel::selectedShaderSize() const
+{
+    qulonglong total = 0;
+
+    for (const auto &app : std::as_const(m_allApps)) {
+        if (m_selectedApps.contains(app.appId)) {
+            total += app.shaderSize;
+        }
+    }
+
+    return total;
 }

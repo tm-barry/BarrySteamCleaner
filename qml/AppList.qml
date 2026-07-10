@@ -33,17 +33,41 @@ Item {
             radius: 10
             smooth: true
 
-            color: hovered ? Qt.darker(palette.highlight, 1.20) : palette.base
-            border.color: Qt.rgba(1, 1, 1, 0.06)
+            color: selected ? Qt.darker(palette.highlight, 1.35) : hovered ? Qt.lighter(palette.base, 1.10) : palette.base
+            border.color: selected ? Qt.darker(palette.highlight, 1.15) : Qt.rgba(1, 1, 1, 0.06)
             border.width: 1
 
             property bool hovered: false
 
+            // Selected accent bar
+            Rectangle {
+                width: selected ? 4 : 0
+                height: parent.height - 16
+                radius: 2
+
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.verticalCenter: parent.verticalCenter
+
+                color: palette.highlight
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 100
+                    }
+                }
+            }
+
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
+
                 onEntered: parent.hovered = true
                 onExited: parent.hovered = false
+
+                onClicked: {
+                    AppManager.model.toggleSelected(appId);
+                }
             }
 
             required property string appId
@@ -55,6 +79,7 @@ Item {
             required property string compatDataPath
             required property bool hasShaderCache
             required property bool hasCompatData
+            required property bool selected
 
             // LEFT SIDE
             Column {
