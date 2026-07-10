@@ -1,15 +1,15 @@
-#include "steammanager.h"
+#include "appmanager.h"
 
 #include <QDesktopServices>
 #include <QUrl>
 #include <QtConcurrent/QtConcurrentRun>
 
-SteamManager* SteamManager::instance() {
-    static SteamManager singleton;
+AppManager* AppManager::instance() {
+    static AppManager singleton;
     return &singleton;
 }
 
-SteamManager::SteamManager(QObject *parent)
+AppManager::AppManager(QObject *parent)
     : QObject(parent)
 {
     // Called when scan completes
@@ -25,17 +25,17 @@ SteamManager::SteamManager(QObject *parent)
             });
 }
 
-SteamItemListModel *SteamManager::model()
+SteamItemListModel *AppManager::model()
 {
     return &m_model;
 }
 
-bool SteamManager::scanning() const
+bool AppManager::scanning() const
 {
     return m_scanning;
 }
 
-void SteamManager::scan()
+void AppManager::scan()
 {
     if (m_scanning)
         return;
@@ -51,7 +51,7 @@ void SteamManager::scan()
     m_watcher.setFuture(future);
 }
 
-void SteamManager::openFolder(const QString &path)
+void AppManager::openFolder(const QString &path)
 {
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }

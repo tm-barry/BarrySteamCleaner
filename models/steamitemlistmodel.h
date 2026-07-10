@@ -13,6 +13,7 @@ class SteamItemListModel : public QAbstractListModel
     Q_PROPERTY(Filter filter READ filter WRITE setFilter NOTIFY filterChanged)
     Q_PROPERTY(SortBy sortBy READ sortBy WRITE setSortBy NOTIFY sortByChanged)
     Q_PROPERTY(bool sortDescending READ sortDescending WRITE setSortDescending NOTIFY sortDescendingChanged)
+    Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
     enum Filter {
@@ -49,6 +50,10 @@ public:
 
     explicit SteamItemListModel(QObject *parent = nullptr);
 
+    Q_INVOKABLE QVariantMap get(int row) const;
+    Q_INVOKABLE int count() const;
+    Q_INVOKABLE QStringList appIds() const;
+
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
@@ -67,6 +72,7 @@ signals:
     void filterChanged();
     void sortByChanged();
     void sortDescendingChanged();
+    void countChanged();
 
 private:
     QVector<AppInfo> m_allApps;

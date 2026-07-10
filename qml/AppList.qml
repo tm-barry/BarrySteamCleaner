@@ -1,76 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import "qml"
 
-ApplicationWindow {
-    id: window
-    width: 540
-    minimumWidth: 350
-    height: 680
-    visible: true
-    title: "BarrySteamCleaner"
+Item {
+    anchors.fill: parent
 
-    Component.onCompleted: SteamManager.scan()
+    Component.onCompleted: AppManager.scan()
 
-    Rectangle {
+    AppListTopBar {
         id: topBar
-        height: 48
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        color: palette.window
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 8
-
-            ComboBox {
-                id: filterBox
-                enabled: !SteamManager.scanning
-                model: ["All", "Has Data", "Steam", "Non-Steam", "Orphan"]
-                currentIndex: SteamManager.model.filter
-                onCurrentIndexChanged: SteamManager.model.filter = currentIndex
-
-                Layout.preferredWidth: 110
-                Layout.maximumWidth: Layout.preferredWidth
-                Layout.minimumWidth: Layout.preferredWidth
-            }
-
-            ComboBox {
-                id: sortByBox
-                enabled: !SteamManager.scanning
-                model: ["Name", "AppId", "Compat Size", "Shader Size"]
-                currentIndex: SteamManager.model.sortBy
-                onCurrentIndexChanged: SteamManager.model.sortBy = currentIndex
-
-                Layout.preferredWidth: 115
-                Layout.maximumWidth: Layout.preferredWidth
-                Layout.minimumWidth: Layout.preferredWidth
-            }
-
-            IconButton {
-                iconKind: SteamManager.model.sortDescending ? "\uf063" : "\uf062"
-                ToolTip.text: SteamManager.model.sortDescending ? "Sort descending" : "Sort ascending"
-                ToolTip.visible: hovered && enabled
-                enabled: !SteamManager.scanning
-                onClicked: {
-                    SteamManager.model.sortDescending = !SteamManager.model.sortDescending;
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            IconButton {
-                iconKind: "\uf021"
-                ToolTip.text: "Rescan Steam libraries"
-                ToolTip.visible: hovered && enabled
-                enabled: !SteamManager.scanning
-                onClicked: SteamManager.scan()
-            }
-        }
     }
 
     ListView {
@@ -80,7 +18,7 @@ ApplicationWindow {
         anchors.left: parent.left
         anchors.right: parent.right
 
-        model: SteamManager.model
+        model: AppManager.model
         clip: true
         spacing: 5
 
@@ -193,9 +131,9 @@ ApplicationWindow {
                         implicitWidth: 20
                         ToolTip.text: "Open compatdata"
                         ToolTip.visible: hovered && enabled
-                        enabled: !SteamManager.scanning && hasCompatData
+                        enabled: !AppManager.scanning && hasCompatData
                         onClicked: {
-                            SteamManager.openFolder(compatDataPath)
+                            AppManager.openFolder(compatDataPath);
                         }
                     }
 
@@ -222,9 +160,9 @@ ApplicationWindow {
                         implicitWidth: 20
                         ToolTip.text: "Open shadercache"
                         ToolTip.visible: hovered && enabled
-                        enabled: !SteamManager.scanning && hasShaderCache
+                        enabled: !AppManager.scanning && hasShaderCache
                         onClicked: {
-                            SteamManager.openFolder(shaderCachePath)
+                            AppManager.openFolder(shaderCachePath);
                         }
                     }
                 }
@@ -233,7 +171,7 @@ ApplicationWindow {
 
         Item {
             anchors.fill: parent
-            visible: !SteamManager.scanning && list.count === 0
+            visible: !AppManager.scanning && list.count === 0
 
             Column {
                 anchors.centerIn: parent
@@ -260,7 +198,7 @@ ApplicationWindow {
     Item {
         anchors.fill: parent
         z: 999
-        visible: SteamManager.scanning
+        visible: AppManager.scanning
 
         Rectangle {
             anchors.fill: parent

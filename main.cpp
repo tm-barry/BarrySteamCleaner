@@ -1,16 +1,25 @@
-#include "managers/steammanager.h"
+#include "managers/appmanager.h"
 
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
+#ifndef APP_VERSION
+#define APP_VERSION "0.0.0"
+#endif
+
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    app.setOrganizationName("tm-barry");
+    app.setApplicationName("BarrySteamCleaner");
+    app.setApplicationVersion(APP_VERSION);
     app.setWindowIcon(QIcon(":/assets/icons/barrysteamcleaner.svg"));
 
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("AppName", app.applicationName());
+    engine.rootContext()->setContextProperty("AppVersion", app.applicationVersion());
 
     QObject::connect(
         &engine,
@@ -20,10 +29,10 @@ int main(int argc, char *argv[])
         Qt::QueuedConnection
         );
 
-    qmlRegisterSingletonType<SteamManager>(
-        "BarrySteamCleaner", 1, 0, "SteamManager",
+    qmlRegisterSingletonType<AppManager>(
+        "BarrySteamCleaner", 1, 0, "AppManager",
         [](QQmlEngine*, QJSEngine*) -> QObject* {
-            auto* instance = SteamManager::instance();
+            auto* instance = AppManager::instance();
             QQmlEngine::setObjectOwnership(instance, QQmlEngine::CppOwnership);
             return instance;
         }

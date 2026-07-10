@@ -1,5 +1,5 @@
-#ifndef STEAMMANAGER_H
-#define STEAMMANAGER_H
+#ifndef APPMANAGER_H
+#define APPMANAGER_H
 
 #pragma once
 
@@ -9,7 +9,7 @@
 #include <QObject>
 #include <QFutureWatcher>
 
-class SteamManager : public QObject
+class AppManager : public QObject
 {
     Q_OBJECT
 
@@ -17,7 +17,7 @@ class SteamManager : public QObject
     Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
 
 public:
-    static SteamManager* instance();
+    static AppManager* instance();
 
     Q_INVOKABLE void scan();
     Q_INVOKABLE void openFolder(const QString &path);
@@ -29,7 +29,7 @@ signals:
     void scanningChanged();
 
 private:
-    explicit SteamManager(QObject *parent = nullptr);
+    explicit AppManager(QObject *parent = nullptr);
 
     SteamUtil m_util;
     SteamItemListModel m_model;
@@ -37,4 +37,4 @@ private:
     QFutureWatcher<QVector<AppInfo>> m_watcher;
 };
 
-#endif // STEAMMANAGER_H
+#endif // APPMANAGER_H

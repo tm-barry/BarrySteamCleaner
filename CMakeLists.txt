@@ -17,30 +17,38 @@ qt_add_resources(RESOURCES
     resources.qrc
 )
 
-qt_add_executable(appBarrySteamCleaner
+qt_add_executable(barrysteamcleaner
     main.cpp
     ${RESOURCES}
 )
 
-qt_add_qml_module(appBarrySteamCleaner
+target_compile_definitions(barrysteamcleaner
+    PRIVATE APP_VERSION="${PROJECT_VERSION}"
+)
+
+qt_add_qml_module(barrysteamcleaner
     URI BarrySteamCleaner
     QML_FILES
+        qml/About.qml
+        qml/AppList.qml
+        qml/AppListTopBar.qml
         qml/IconButton.qml
-        Main.qml
+        qml/Main.qml
     SOURCES
-        managers/steammanager.h managers/steammanager.cpp
+        managers/appmanager.h managers/appmanager.cpp
         models/steamitemlistmodel.h models/steamitemlistmodel.cpp
         utils/appinfo.h
         utils/shortcut.h
         utils/shortcutparser.h utils/shortcutparser.cpp
         utils/steamutil.cpp utils/steamutil.h
-        RESOURCES resources.qrc
+    RESOURCES
+        resources.qrc
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an
 # explicit, fixed bundle identifier manually though.
-set_target_properties(appBarrySteamCleaner PROPERTIES
+set_target_properties(barrysteamcleaner PROPERTIES
 #    MACOSX_BUNDLE_GUI_IDENTIFIER com.example.appBarrySteamCleaner
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
@@ -48,11 +56,11 @@ set_target_properties(appBarrySteamCleaner PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-target_link_libraries(appBarrySteamCleaner
+target_link_libraries(barrysteamcleaner
     PRIVATE Qt6::Quick
 )
 
-install(TARGETS appBarrySteamCleaner
+install(TARGETS barrysteamcleaner
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

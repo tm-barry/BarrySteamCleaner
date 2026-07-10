@@ -7,6 +7,45 @@ SteamItemListModel::SteamItemListModel(QObject *parent)
 {
 }
 
+QVariantMap SteamItemListModel::get(int row) const
+{
+    if (row < 0 || row >= m_apps.size())
+        return {};
+
+    const AppInfo &app = m_apps[row];
+
+    return {
+        { "appId", app.appId },
+        { "name", app.name },
+        { "type", static_cast<int>(app.type) },
+        { "installed", app.installed },
+        { "installDir", app.installDir },
+        { "installSize", static_cast<qulonglong>(app.installSize) },
+        { "shaderCachePath", app.shaderCachePath },
+        { "compatDataPath", app.compatDataPath },
+        { "shaderSize", static_cast<qulonglong>(app.shaderSize) },
+        { "compatSize", static_cast<qulonglong>(app.compatSize) },
+        { "hasShaderCache", app.hasShaderCache() },
+        { "hasCompatData", app.hasCompatData() }
+    };
+}
+
+int SteamItemListModel::count() const
+{
+    return m_apps.size();
+}
+
+QStringList SteamItemListModel::appIds() const
+{
+    QStringList ids;
+    ids.reserve(m_apps.size());
+
+    for (const auto &app : m_apps)
+        ids.append(app.appId);
+
+    return ids;
+}
+
 int SteamItemListModel::rowCount(const QModelIndex &) const
 {
     return m_apps.size();
@@ -143,6 +182,7 @@ void SteamItemListModel::rebuild()
     beginResetModel();
     m_apps = std::move(next);
     endResetModel();
+    emit countChanged();
 }
 
 void SteamItemListModel::setFilter(Filter filter)
