@@ -29,8 +29,8 @@ struct AppInfo
     QString launchOptions;
 
     // Cache / Proton
-    bool hasShaderCache = false;
-    bool hasCompatData = false;
+    QString shaderCachePath;
+    QString compatDataPath;
 
     quint64 shaderSize = 0;
     quint64 compatSize = 0;
@@ -44,9 +44,19 @@ struct AppInfo
         return shaderSize + compatSize;
     }
 
+    bool hasShaderCache() const
+    {
+        return !shaderCachePath.isEmpty();
+    }
+
+    bool hasCompatData() const
+    {
+        return !compatDataPath.isEmpty();
+    }
+
     bool hasCache() const
     {
-        return hasShaderCache || hasCompatData;
+        return hasShaderCache() || hasCompatData();
     }
 
     bool isSteamGame() const

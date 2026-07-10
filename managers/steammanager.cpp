@@ -1,5 +1,7 @@
 #include "steammanager.h"
 
+#include <QDesktopServices>
+#include <QUrl>
 #include <QtConcurrent/QtConcurrentRun>
 
 SteamManager* SteamManager::instance() {
@@ -47,4 +49,9 @@ void SteamManager::scan()
     });
 
     m_watcher.setFuture(future);
+}
+
+void SteamManager::openFolder(const QString &path)
+{
+    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }

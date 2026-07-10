@@ -320,9 +320,9 @@ QVector<AppInfo> SteamUtil::scan()
                 it = apps.insert(appId, orphan);
             }
 
-            it->hasShaderCache = true;
+            it->shaderCachePath = shader.filePath(appId);
             it->shaderSize +=
-                folderSize(shader.filePath(appId));
+                folderSize(it->shaderCachePath);
         }
 
         const QStringList compatIds =
@@ -342,9 +342,9 @@ QVector<AppInfo> SteamUtil::scan()
                 it = apps.insert(appId, orphan);
             }
 
-            it->hasCompatData = true;
+            it->compatDataPath = compat.filePath(appId);
             it->compatSize +=
-                folderSize(compat.filePath(appId));
+                folderSize(it->compatDataPath);
         }
     }
 

@@ -32,14 +32,18 @@ QVariant SteamItemListModel::data(const QModelIndex &index, int role) const
         return app.installDir;
     case InstallSizeRole:
         return static_cast<qulonglong>(app.installSize);
+    case ShaderCachePathRole:
+        return app.shaderCachePath;
+    case CompatDataPathRole:
+        return app.compatDataPath;
     case ShaderSizeRole:
         return static_cast<qulonglong>(app.shaderSize);
     case CompatSizeRole:
         return static_cast<qulonglong>(app.compatSize);
     case HasShaderCacheRole:
-        return app.hasShaderCache;
+        return app.hasShaderCache();
     case HasCompatDataRole:
-        return app.hasCompatData;
+        return app.hasCompatData();
     default:
         return {};
     }
@@ -54,6 +58,8 @@ QHash<int, QByteArray> SteamItemListModel::roleNames() const
         {InstalledRole, "installed"},
         {InstallDirRole, "installDir"},
         {InstallSizeRole, "installSize"},
+        {ShaderCachePathRole, "shaderCachePath"},
+        {CompatDataPathRole, "compatDataPath"},
         {ShaderSizeRole, "shaderSize"},
         {CompatSizeRole, "compatSize"},
         {HasShaderCacheRole, "hasShaderCache"},

@@ -20,6 +20,7 @@ public:
     static SteamManager* instance();
 
     Q_INVOKABLE void scan();
+    Q_INVOKABLE void openFolder(const QString &path);
 
     SteamItemListModel *model();
     bool scanning() const;

@@ -39,6 +39,8 @@ public:
         InstalledRole,
         InstallDirRole,
         InstallSizeRole,
+        ShaderCachePathRole,
+        CompatDataPathRole,
         ShaderSizeRole,
         CompatSizeRole,
         HasShaderCacheRole,

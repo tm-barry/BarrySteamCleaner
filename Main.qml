@@ -113,6 +113,8 @@ ApplicationWindow {
             required property int type
             required property int shaderSize
             required property int compatSize
+            required property string shaderCachePath
+            required property string compatDataPath
             required property bool hasShaderCache
             required property bool hasCompatData
 
@@ -164,7 +166,7 @@ ApplicationWindow {
                 anchors.bottomMargin: 8
 
                 GridLayout {
-                    columns: 2
+                    columns: 3
                     columnSpacing: 6
                     rowSpacing: 2
 
@@ -184,6 +186,19 @@ ApplicationWindow {
                         font.pixelSize: 11
                     }
 
+                    IconButton {
+                        iconKind: "\uf07b"
+                        iconSize: 10
+                        implicitHeight: 20
+                        implicitWidth: 20
+                        ToolTip.text: "Open compatdata"
+                        ToolTip.visible: hovered && enabled
+                        enabled: !SteamManager.scanning && hasCompatData
+                        onClicked: {
+                            SteamManager.openFolder(compatDataPath)
+                        }
+                    }
+
                     Text {
                         text: formatBytes(shaderSize)
                         color: palette.text
@@ -198,6 +213,19 @@ ApplicationWindow {
                         color: palette.text
                         opacity: hasShaderCache ? 0.6 : 0.3
                         font.pixelSize: 11
+                    }
+
+                    IconButton {
+                        iconKind: "\uf07b"
+                        iconSize: 10
+                        implicitHeight: 20
+                        implicitWidth: 20
+                        ToolTip.text: "Open shadercache"
+                        ToolTip.visible: hovered && enabled
+                        enabled: !SteamManager.scanning && hasShaderCache
+                        onClicked: {
+                            SteamManager.openFolder(shaderCachePath)
+                        }
                     }
                 }
             }
