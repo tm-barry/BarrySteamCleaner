@@ -31,7 +31,8 @@ qt_add_qml_module(barrysteamcleaner
     QML_FILES
         qml/About.qml
         qml/AppList.qml
-        qml/AppListTopBar.qml
+        qml/AppListFooter.qml
+        qml/AppListHeader.qml
         qml/IconButton.qml
         qml/Main.qml
     SOURCES

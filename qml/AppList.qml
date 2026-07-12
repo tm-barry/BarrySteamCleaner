@@ -7,14 +7,14 @@ Item {
 
     Component.onCompleted: AppManager.scan()
 
-    AppListTopBar {
-        id: topBar
+    AppListHeader {
+        id: appListHeader
     }
 
     ListView {
         id: list
-        anchors.top: topBar.bottom
-        anchors.bottom: parent.bottom
+        anchors.top: appListHeader.bottom
+        anchors.bottom: appListFooter.top
         anchors.left: parent.left
         anchors.right: parent.right
 
@@ -81,113 +81,145 @@ Item {
             required property bool hasCompatData
             required property bool selected
 
-            // LEFT SIDE
             Column {
-                anchors.left: parent.left
+                anchors.fill: parent
                 anchors.leftMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
-                width: parent.width
-
-                Text {
-                    text: name
-                    color: palette.text
-                    font.pixelSize: 16
-                    elide: Text.ElideRight
-                    width: parent.width - 20
-                }
-
-                Text {
-                    text: appId
-                    color: palette.text
-                    opacity: 0.7
-                    font.pixelSize: 12
-                }
-
-                Rectangle {
-                    width: 90
-                    height: 18
-                    radius: 4
-
-                    color: type === 0 ? "#2d6cdf" : type === 1 ? "#4caf50" : "#9e9e9e"
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: type === 0 ? "Steam" : type === 1 ? "Non-Steam" : "Orphan"
-
-                        color: "white"
-                        font.pixelSize: 11
-                    }
-                }
-            }
-
-            // RIGHT SIDE
-            Column {
-                anchors.right: parent.right
                 anchors.rightMargin: 12
-                anchors.bottom: parent.bottom
+                anchors.topMargin: 8
                 anchors.bottomMargin: 8
+                spacing: 2
 
-                GridLayout {
-                    columns: 3
-                    columnSpacing: 6
-                    rowSpacing: 2
-
-                    Text {
-                        text: formatBytes(compatSize)
-                        color: palette.text
-                        opacity: hasCompatData ? 1 : 0.5
-                        font.pixelSize: 14
-                        horizontalAlignment: Text.AlignRight
-                        Layout.alignment: Qt.AlignRight
-                    }
+                // Top Row - App Name
+                Row {
+                    width: parent.width
+                    height: 22
 
                     Text {
-                        text: "/compatdata"
-                        color: palette.text
-                        opacity: hasCompatData ? 0.6 : 0.3
-                        font.pixelSize: 11
-                    }
+                        id: nameText
 
-                    IconButton {
-                        iconKind: "\uf07b"
-                        iconSize: 10
-                        implicitHeight: 20
-                        implicitWidth: 20
-                        ToolTip.text: "Open compatdata"
-                        ToolTip.visible: hovered && enabled
-                        enabled: !AppManager.scanning && hasCompatData
-                        onClicked: {
-                            AppManager.openFolder(compatDataPath);
+                        width: parent.width
+
+                        text: name
+                        color: palette.text
+                        font.pixelSize: 16
+
+                        elide: Text.ElideRight
+
+                        ToolTip.visible: truncated && hovered
+                        ToolTip.text: name
+                    }
+                }
+
+                // Bottom Row - Details
+                Item {
+                    width: parent.width
+                    height: 42
+
+                    // Left (appid and badge)
+                    Column {
+                        width: parent.width - storageColumn.width
+                        spacing: 6
+
+                        Text {
+                            text: appId
+                            color: palette.text
+                            opacity: 0.7
+                            font.pixelSize: 12
+                        }
+
+                        Rectangle {
+                            width: 90
+                            height: 18
+                            radius: 4
+
+                            color: type === 0 ? "#2d6cdf" : type === 1 ? "#4caf50" : "#9e9e9e"
+
+                            Text {
+                                anchors.centerIn: parent
+
+                                text: type === 0 ? "Steam" : type === 1 ? "Non-Steam" : "Orphan"
+
+                                color: "white"
+                                font.pixelSize: 11
+                            }
                         }
                     }
 
-                    Text {
-                        text: formatBytes(shaderSize)
-                        color: palette.text
-                        opacity: hasShaderCache ? 1 : 0.5
-                        font.pixelSize: 14
-                        horizontalAlignment: Text.AlignRight
-                        Layout.alignment: Qt.AlignRight
-                    }
+                    // Right (compatdata & shadercache)
+                    Column {
+                        id: storageColumn
+                        anchors.right: parent.right
 
-                    Text {
-                        text: "/shadercache"
-                        color: palette.text
-                        opacity: hasShaderCache ? 0.6 : 0.3
-                        font.pixelSize: 11
-                    }
+                        GridLayout {
+                            columns: 3
+                            columnSpacing: 6
+                            rowSpacing: 4
 
-                    IconButton {
-                        iconKind: "\uf07b"
-                        iconSize: 10
-                        implicitHeight: 20
-                        implicitWidth: 20
-                        ToolTip.text: "Open shadercache"
-                        ToolTip.visible: hovered && enabled
-                        enabled: !AppManager.scanning && hasShaderCache
-                        onClicked: {
-                            AppManager.openFolder(shaderCachePath);
+                            Text {
+                                text: formatBytes(compatSize)
+                                color: palette.text
+                                opacity: hasCompatData ? 1 : 0.5
+                                font.pixelSize: 14
+
+                                horizontalAlignment: Text.AlignRight
+                                Layout.alignment: Qt.AlignRight
+                            }
+
+                            Text {
+                                text: "/compatdata"
+                                color: palette.text
+                                opacity: hasCompatData ? 0.6 : 0.3
+                                font.pixelSize: 11
+                            }
+
+                            IconButton {
+                                iconKind: "\uf07b"
+                                iconSize: 12
+                                implicitHeight: 24
+                                implicitWidth: 24
+
+                                ToolTip.text: "Open compatdata"
+                                ToolTip.visible: hovered && enabled
+
+                                enabled: !AppManager.scanning && hasCompatData
+
+                                onClicked: {
+                                    AppManager.openFolder(compatDataPath);
+                                }
+                            }
+
+                            Text {
+                                text: formatBytes(shaderSize)
+                                color: palette.text
+                                opacity: hasShaderCache ? 1 : 0.5
+                                font.pixelSize: 14
+
+                                horizontalAlignment: Text.AlignRight
+                                Layout.alignment: Qt.AlignRight
+                            }
+
+                            Text {
+                                text: "/shadercache"
+                                color: palette.text
+                                opacity: hasShaderCache ? 0.6 : 0.3
+                                font.pixelSize: 11
+                            }
+
+                            IconButton {
+                                iconKind: "\uf07b"
+                                iconSize: 12
+                                implicitHeight: 24
+                                implicitWidth: 24
+
+                                ToolTip.text: "Open shadercache"
+                                ToolTip.visible: hovered && enabled
+
+                                enabled: !AppManager.scanning && hasShaderCache
+
+                                onClicked: {
+                                    AppManager.openFolder(shaderCachePath);
+                                }
+                            }
                         }
                     }
                 }
@@ -218,6 +250,10 @@ Item {
                 }
             }
         }
+    }
+
+    AppListFooter {
+        id: appListFooter
     }
 
     Item {
