@@ -13,6 +13,25 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 8
 
+        IconButton {
+            id: selectAllButton
+
+            property bool allSelected: AppManager.model.selectedCount === AppManager.model.count
+
+            enabled: !AppManager.scanning
+            iconKind: allSelected ? "\uf147" : "\uf0c8"
+            ToolTip.text: allSelected ? "Deselect all" : "Select all"
+            ToolTip.visible: hovered && enabled
+
+            onClicked: {
+                if (!allSelected) {
+                    AppManager.model.selectAll();
+                } else {
+                    AppManager.model.deselectAll();
+                }
+            }
+        }
+
         ComboBox {
             id: filterBox
             enabled: !AppManager.scanning
