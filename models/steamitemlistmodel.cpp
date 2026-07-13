@@ -297,6 +297,18 @@ qulonglong SteamItemListModel::selectedCompatSize() const
     return total;
 }
 
+bool SteamItemListModel::selectedHasCompatData() const
+{
+    for (const auto &app : std::as_const(m_allApps)) {
+        if (m_selectedApps.contains(app.appId) &&
+            app.hasCompatData()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 qulonglong SteamItemListModel::selectedShaderSize() const
 {
     qulonglong total = 0;
@@ -308,4 +320,16 @@ qulonglong SteamItemListModel::selectedShaderSize() const
     }
 
     return total;
+}
+
+bool SteamItemListModel::selectedHasShaderCache() const
+{
+    for (const auto &app : std::as_const(m_allApps)) {
+        if (m_selectedApps.contains(app.appId) &&
+            app.hasShaderCache()) {
+            return true;
+        }
+    }
+
+    return false;
 }

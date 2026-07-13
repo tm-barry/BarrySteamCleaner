@@ -33,6 +33,8 @@ qt_add_qml_module(barrysteamcleaner
         qml/AppList.qml
         qml/AppListFooter.qml
         qml/AppListHeader.qml
+        qml/DeleteCard.qml
+        qml/Icon.qml
         qml/IconButton.qml
         qml/Main.qml
     SOURCES

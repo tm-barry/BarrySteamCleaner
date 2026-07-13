@@ -6,11 +6,13 @@ Rectangle {
     property bool hasSelection: AppManager.model.selectedCount > 0
 
     visible: hasSelection
-    height: hasSelection ? 64 : 0
+    height: hasSelection ? 96 : 0
     opacity: hasSelection ? 1 : 0
+
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
+
     color: palette.window
     clip: true
 
@@ -27,63 +29,57 @@ Rectangle {
         }
     }
 
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: 1
+        color: palette.text
+        opacity: 0.12
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: 12
+        spacing: 12
 
         Label {
             text: AppManager.model.selectedCount + " selected"
             color: palette.text
             font.pixelSize: 14
+            Layout.alignment: Qt.AlignVCenter
         }
 
         Item {
             Layout.fillWidth: true
         }
 
-        GridLayout {
-            columns: 3
-            columnSpacing: 6
-            rowSpacing: 2
+        Column {
+            spacing: 6
+            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 
-            Text {
-                text: formatBytes(AppManager.model.selectedCompatSize)
-                color: palette.text
-                font.pixelSize: 14
-                horizontalAlignment: Text.AlignRight
-                Layout.alignment: Qt.AlignRight
-            }
-
-            Text {
+            DeleteCard {
                 text: "/compatdata"
-                color: palette.text
-                opacity: 0.6
-                font.pixelSize: 11
+                sizeText: formatBytes(AppManager.model.selectedCompatSize)
+
+                enabled: AppManager.model.selectedHasCompatData
+
+                onClicked: {
+                    // TODO
+                    // AppManager.deleteSelectedCompatData()
+                }
             }
 
-            Item {
-                width: 20
-                height: 20
-            }
-
-            Text {
-                text: formatBytes(AppManager.model.selectedShaderSize)
-                color: palette.text
-                font.pixelSize: 14
-                horizontalAlignment: Text.AlignRight
-                Layout.alignment: Qt.AlignRight
-            }
-
-            Text {
+            DeleteCard {
                 text: "/shadercache"
-                color: palette.text
-                opacity: 0.6
-                font.pixelSize: 11
-            }
+                sizeText: formatBytes(AppManager.model.selectedShaderSize)
 
-            Item {
-                width: 20
-                height: 20
+                enabled: AppManager.model.selectedHasShaderCache
+
+                onClicked: {
+                    // TODO
+                    // AppManager.deleteSelectedShaderCache()
+                }
             }
         }
     }

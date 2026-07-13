@@ -17,5 +17,9 @@ ApplicationWindow {
 
     AppList {
         id: appList
+        width: Math.min(window.width, 900)
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
     }
 }

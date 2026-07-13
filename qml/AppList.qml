@@ -3,8 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls
 
 Item {
-    anchors.fill: parent
-
     Component.onCompleted: AppManager.scan()
 
     AppListHeader {

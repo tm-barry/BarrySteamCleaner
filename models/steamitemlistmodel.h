@@ -16,7 +16,9 @@ class SteamItemListModel : public QAbstractListModel
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectedChanged)
     Q_PROPERTY(qulonglong selectedCompatSize READ selectedCompatSize NOTIFY selectedChanged)
+    Q_PROPERTY(bool selectedHasCompatData READ selectedHasCompatData NOTIFY selectedChanged)
     Q_PROPERTY(qulonglong selectedShaderSize READ selectedShaderSize NOTIFY selectedChanged)
+    Q_PROPERTY(bool selectedHasShaderCache READ selectedHasShaderCache NOTIFY selectedChanged)
 
 public:
     enum Filter {
@@ -78,7 +80,9 @@ public:
 
     int selectedCount() const;
     qulonglong selectedCompatSize() const;
+    bool selectedHasCompatData() const;
     qulonglong selectedShaderSize() const;
+    bool selectedHasShaderCache() const;
 
 signals:
     void filterChanged();
