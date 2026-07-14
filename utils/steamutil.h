@@ -15,7 +15,7 @@ public:
     QVector<AppInfo> scan();
 
 private:
-    QString findSteamRoot();
+    QStringList findSteamRoots();
     QString findShortcutsFile(const QString &steamRoot);
     QStringList findLibraryFolders(const QString &steamRoot);
 
@@ -24,7 +24,8 @@ private:
     quint64 folderSize(const QString &path);
 
     static QString lookupFromSteamAPI(const QString &appId);
-    static QString resolveAppName(const QString &steamRoot, const QString &appId);
+    static QString resolveAppName(const QString &appId);
+    static QString normalizePath(const QString &path);
 
     static QHash<QString, QString> s_nameCache;
 };

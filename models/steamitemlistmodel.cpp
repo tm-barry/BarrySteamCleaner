@@ -21,8 +21,8 @@ QVariantMap SteamItemListModel::get(int row) const
         { "installed", app.installed },
         { "installDir", app.installDir },
         { "installSize", static_cast<qulonglong>(app.installSize) },
-        { "shaderCachePath", app.shaderCachePath },
-        { "compatDataPath", app.compatDataPath },
+        { "shaderCachePath", app.shaderCachePaths },
+        { "compatDataPath", app.compatDataPaths },
         { "shaderSize", static_cast<qulonglong>(app.shaderSize) },
         { "compatSize", static_cast<qulonglong>(app.compatSize) },
         { "hasShaderCache", app.hasShaderCache() },
@@ -129,10 +129,10 @@ QVariant SteamItemListModel::data(const QModelIndex &index, int role) const
         return app.installDir;
     case InstallSizeRole:
         return static_cast<qulonglong>(app.installSize);
-    case ShaderCachePathRole:
-        return app.shaderCachePath;
-    case CompatDataPathRole:
-        return app.compatDataPath;
+    case ShaderCachePathsRole:
+        return app.shaderCachePaths;
+    case CompatDataPathsRole:
+        return app.compatDataPaths;
     case ShaderSizeRole:
         return static_cast<qulonglong>(app.shaderSize);
     case CompatSizeRole:
@@ -157,8 +157,8 @@ QHash<int, QByteArray> SteamItemListModel::roleNames() const
         {InstalledRole, "installed"},
         {InstallDirRole, "installDir"},
         {InstallSizeRole, "installSize"},
-        {ShaderCachePathRole, "shaderCachePath"},
-        {CompatDataPathRole, "compatDataPath"},
+        {ShaderCachePathsRole, "shaderCachePaths"},
+        {CompatDataPathsRole, "compatDataPaths"},
         {ShaderSizeRole, "shaderSize"},
         {CompatSizeRole, "compatSize"},
         {HasShaderCacheRole, "hasShaderCache"},
@@ -339,11 +339,11 @@ QStringList SteamItemListModel::selectedCompatDataPaths() const
     QStringList paths;
 
     for (const auto &app : std::as_const(m_allApps)) {
-        if (m_selectedApps.contains(app.appId) &&
-            app.hasCompatData()) {
 
-            paths.append(app.compatDataPath);
-        }
+        if (!m_selectedApps.contains(app.appId))
+            continue;
+
+        paths.append(app.compatDataPaths);
     }
 
     return paths;
@@ -354,11 +354,11 @@ QStringList SteamItemListModel::selectedShaderCachePaths() const
     QStringList paths;
 
     for (const auto &app : std::as_const(m_allApps)) {
-        if (m_selectedApps.contains(app.appId) &&
-            app.hasShaderCache()) {
 
-            paths.append(app.shaderCachePath);
-        }
+        if (!m_selectedApps.contains(app.appId))
+            continue;
+
+        paths.append(app.shaderCachePaths);
     }
 
     return paths;

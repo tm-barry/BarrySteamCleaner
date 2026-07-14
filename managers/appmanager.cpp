@@ -64,6 +64,15 @@ void AppManager::openFolder(const QString &path)
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }
 
+void AppManager::openFolders(const QStringList &paths)
+{
+    for (const QString &path : paths) {
+        if (QDir(path).exists()) {
+            openFolder(path);
+        }
+    }
+}
+
 void AppManager::deleteSelectedCompatData()
 {
     if(m_model.selectedHasCompatData())

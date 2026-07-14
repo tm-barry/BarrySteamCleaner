@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 #include <QtGlobal>
 
 struct AppInfo
@@ -29,8 +30,8 @@ struct AppInfo
     QString launchOptions;
 
     // Cache / Proton
-    QString shaderCachePath;
-    QString compatDataPath;
+    QStringList shaderCachePaths;
+    QStringList compatDataPaths;
 
     quint64 shaderSize = 0;
     quint64 compatSize = 0;
@@ -46,12 +47,12 @@ struct AppInfo
 
     bool hasShaderCache() const
     {
-        return !shaderCachePath.isEmpty();
+        return !shaderCachePaths.isEmpty();
     }
 
     bool hasCompatData() const
     {
-        return !compatDataPath.isEmpty();
+        return !compatDataPaths.isEmpty();
     }
 
     bool hasCache() const

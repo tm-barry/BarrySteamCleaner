@@ -79,8 +79,8 @@ Item {
             required property int type
             required property int shaderSize
             required property int compatSize
-            required property string shaderCachePath
-            required property string compatDataPath
+            required property string shaderCachePaths
+            required property string compatDataPaths
             required property bool hasShaderCache
             required property bool hasCompatData
             required property bool selected
@@ -188,7 +188,7 @@ Item {
                                 enabled: !AppManager.busy && hasCompatData
 
                                 onClicked: {
-                                    AppManager.openFolder(compatDataPath);
+                                    AppManager.openFolders(compatDataPaths);
                                 }
                             }
 
@@ -221,7 +221,7 @@ Item {
                                 enabled: !AppManager.busy && hasShaderCache
 
                                 onClicked: {
-                                    AppManager.openFolder(shaderCachePath);
+                                    AppManager.openFolders(shaderCachePaths);
                                 }
                             }
                         }

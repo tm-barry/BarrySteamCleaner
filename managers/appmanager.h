@@ -22,6 +22,7 @@ public:
 
     Q_INVOKABLE void scan();
     Q_INVOKABLE void openFolder(const QString &path);
+    Q_INVOKABLE void openFolders(const QStringList &paths);
     Q_INVOKABLE void deleteSelectedCompatData();
     Q_INVOKABLE void deleteSelectedShaderCache();
 

@@ -18,21 +18,37 @@
 QHash<QString, QString> SteamUtil::s_nameCache;
 
 // ------------------------------
-// Find Steam root
+// Find Steam roots
 // ------------------------------
-QString SteamUtil::findSteamRoot()
+QStringList SteamUtil::findSteamRoots()
 {
     const QString home = QDir::homePath();
 
-    const QString native  = home + "/.local/share/Steam";
-    const QString legacy  = home + "/.steam/steam";
-    const QString flatpak = home + "/.var/app/com.valvesoftware.Steam/data/Steam";
+    QStringList candidates {
+        home + "/.local/share/Steam",
+        home + "/.steam/steam",
+        home + "/.var/app/com.valvesoftware.Steam/data/Steam",
+        home + "/snap/steam/common/.local/share/Steam"
+    };
 
-    if (QDir(native).exists())  return native;
-    if (QDir(legacy).exists())  return legacy;
-    if (QDir(flatpak).exists()) return flatpak;
+    QSet<QString> roots;
 
-    return {};
+    for (const QString &candidate : candidates) {
+
+        QDir dir(candidate);
+
+        if (!dir.exists())
+            continue;
+
+        QString path = dir.canonicalPath();
+
+        if (path.isEmpty())
+            path = dir.absolutePath();
+
+        roots.insert(path);
+    }
+
+    return roots.values();
 }
 
 // ------------------------------
@@ -137,23 +153,50 @@ QStringList SteamUtil::findLibraryFolders(const QString &steamRoot)
 {
     QSet<QString> libs;
 
-    static const QRegularExpression pathRe("\"path\"\\s+\"([^\"]+)\"");
+    auto addLibrary = [&](const QString &basePath) {
+
+        QDir steamApps(basePath + "/steamapps");
+
+        QString path = steamApps.canonicalPath();
+
+        if (path.isEmpty())
+            path = steamApps.absolutePath();
+
+        if (QDir(path).exists())
+            libs.insert(path);
+    };
+
+
+    // Default library
+    addLibrary(steamRoot);
+
+
+    static const QRegularExpression pathRe(
+        "\"path\"\\s+\"([^\"]+)\""
+        );
+
 
     const QString vdfPath =
         steamRoot + "/steamapps/libraryfolders.vdf";
 
-    libs.insert(steamRoot + "/steamapps");
 
     QFile f(vdfPath);
+
     if (f.open(QIODevice::ReadOnly)) {
 
         const QString data = f.readAll();
 
         auto it = pathRe.globalMatch(data);
+
         while (it.hasNext()) {
-            libs.insert(it.next().captured(1) + "/steamapps");
+
+            const QString libraryRoot =
+                it.next().captured(1);
+
+            addLibrary(libraryRoot);
         }
     }
+
 
     return libs.values();
 }
@@ -234,7 +277,7 @@ QString SteamUtil::lookupFromSteamAPI(const QString &appId)
     return data.value("name").toString();
 }
 
-QString SteamUtil::resolveAppName(const QString &steamRoot, const QString &appId)
+QString SteamUtil::resolveAppName(const QString &appId)
 {
     if (s_nameCache.contains(appId))
         return s_nameCache.value(appId);
@@ -248,40 +291,104 @@ QString SteamUtil::resolveAppName(const QString &steamRoot, const QString &appId
 
     name = QString("Unknown (%1)").arg(appId);
     s_nameCache.insert(appId, name);
+
     return name;
 }
 
+QString SteamUtil::normalizePath(const QString &path)
+{
+    QDir dir(path);
+
+    QString result = dir.canonicalPath();
+
+    if (result.isEmpty())
+        result = dir.absolutePath();
+
+    return result;
+}
+
 // ------------------------------
-// MAIN SCAN
+// Main Scan
 // ------------------------------
 QVector<AppInfo> SteamUtil::scan()
 {
-    const QString steamRoot = findSteamRoot();
-    if (steamRoot.isEmpty())
+    const QStringList possibleRoots = findSteamRoots();
+
+    QStringList steamRoots;
+
+    for (const QString &root : possibleRoots) {
+
+        if (QFile::exists(
+                root + "/steamapps/libraryfolders.vdf") ||
+            QFile::exists(
+                root + "/steamapps/appmanifest_0.acf")) {
+
+            steamRoots.append(root);
+        }
+    }
+
+    if (steamRoots.isEmpty())
         return {};
 
-    const QStringList libraries = findLibraryFolders(steamRoot);
-
     QHash<QString, AppInfo> apps;
+    QSet<QString> libraries;
+
+    // Find all Steam libraries
+    for (const QString &steamRoot : steamRoots) {
+
+        if (!QDir(steamRoot).exists())
+            continue;
+
+        const QStringList steamLibraries =
+            findLibraryFolders(steamRoot);
+
+        for (const QString &lib : steamLibraries)
+            libraries.insert(lib);
+    }
 
     // Steam games
     for (const QString &lib : libraries) {
 
-        const auto steamApps = parseSteamManifests(lib);
+        const auto steamApps =
+            parseSteamManifests(lib);
 
-        for (auto it = steamApps.cbegin(); it != steamApps.cend(); ++it) {
-
+        for (auto it = steamApps.cbegin();
+             it != steamApps.cend();
+             ++it)
+        {
             AppInfo app = it.value();
             app.libraryPath = lib;
 
-            apps.insert(it.key(), app);
+            auto existing = apps.find(app.appId);
+
+            if (existing == apps.end()) {
+                apps.insert(app.appId, app);
+            }
+            else {
+
+                existing->installSize =
+                    qMax(existing->installSize, app.installSize);
+
+                if (existing->name.isEmpty())
+                    existing->name = app.name;
+
+                if (!app.libraryPath.isEmpty() &&
+                    existing->libraryPath.isEmpty()) {
+
+                    existing->libraryPath = app.libraryPath;
+                }
+            }
         }
     }
 
     // Non-Steam shortcuts
-    const QString shortcutsFile = findShortcutsFile(steamRoot);
+    for (const QString &steamRoot : steamRoots) {
 
-    if (!shortcutsFile.isEmpty()) {
+        const QString shortcutsFile =
+            findShortcutsFile(steamRoot);
+
+        if (shortcutsFile.isEmpty())
+            continue;
 
         const auto shortcutApps =
             parseNonSteamGames(shortcutsFile);
@@ -290,69 +397,101 @@ QVector<AppInfo> SteamUtil::scan()
              it != shortcutApps.cend();
              ++it)
         {
-            auto existing = apps.find(it.key());
-
-            if (existing == apps.end()) {
+            if (!apps.contains(it.key()))
                 apps.insert(it.key(), it.value());
-            }
         }
     }
 
+    // Scan compatdata/shadercache
     for (const QString &lib : libraries) {
 
         QDir shader(lib + "/shadercache");
         QDir compat(lib + "/compatdata");
 
-        const QStringList shaderIds =
-            shader.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
 
-        for (const QString &appId : shaderIds) {
+        // Shader cache
+        if (shader.exists()) {
 
-            auto it = apps.find(appId);
+            const QStringList shaderIds =
+                shader.entryList(
+                    QDir::Dirs |
+                    QDir::NoDotAndDotDot
+                    );
 
-            if (it == apps.end()) {
+            for (const QString &appId : shaderIds) {
 
-                AppInfo orphan;
-                orphan.appId = appId;
-                orphan.name = resolveAppName(steamRoot, appId);
-                orphan.type = AppInfo::Type::Orphan;
+                auto it = apps.find(appId);
 
-                it = apps.insert(appId, orphan);
+                if (it == apps.end()) {
+
+                    AppInfo orphan;
+                    orphan.appId = appId;
+                    orphan.name = resolveAppName(appId);
+                    orphan.type = AppInfo::Type::Orphan;
+
+                    it = apps.insert(appId, orphan);
+                }
+
+                const QString path =
+                    normalizePath(shader.filePath(appId));
+
+                if (!it->shaderCachePaths.contains(path)) {
+
+                    it->shaderCachePaths.append(path);
+
+                    it->shaderSize +=
+                        folderSize(path);
+                }
             }
-
-            it->shaderCachePath = shader.filePath(appId);
-            it->shaderSize +=
-                folderSize(it->shaderCachePath);
         }
 
-        const QStringList compatIds =
-            compat.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        // Compatdata
+        if (compat.exists()) {
 
-        for (const QString &appId : compatIds) {
+            const QStringList compatIds =
+                compat.entryList(
+                    QDir::Dirs |
+                    QDir::NoDotAndDotDot
+                    );
 
-            auto it = apps.find(appId);
+            for (const QString &appId : compatIds) {
 
-            if (it == apps.end()) {
+                auto it = apps.find(appId);
 
-                AppInfo orphan;
-                orphan.appId = appId;
-                orphan.name = resolveAppName(steamRoot, appId);
-                orphan.type = AppInfo::Type::Orphan;
+                if (it == apps.end()) {
 
-                it = apps.insert(appId, orphan);
+                    AppInfo orphan;
+                    orphan.appId = appId;
+                    orphan.name = resolveAppName(appId);
+                    orphan.type = AppInfo::Type::Orphan;
+
+                    it = apps.insert(appId, orphan);
+                }
+
+                const QString path =
+                    normalizePath(compat.filePath(appId));
+
+                if (!it->compatDataPaths.contains(path)) {
+
+                    it->compatDataPaths.append(path);
+
+                    it->compatSize +=
+                        folderSize(path);
+                }
             }
-
-            it->compatDataPath = compat.filePath(appId);
-            it->compatSize +=
-                folderSize(it->compatDataPath);
         }
     }
 
+    // Results
     QVector<AppInfo> result;
     result.reserve(apps.size());
 
-    for (auto it = apps.cbegin(); it != apps.cend(); ++it)
+    for (auto it = apps.cbegin();
+         it != apps.cend();
+         ++it)
+    {
         result.push_back(it.value());
+    }
 
     return result;
 }
