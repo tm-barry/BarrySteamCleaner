@@ -7,7 +7,9 @@ import "utils"
 Item {
     Component.onCompleted: AppManager.scan()
 
-    FormatterUtil { id: formatter }
+    FormatterUtil {
+        id: formatter
+    }
 
     AppListHeader {
         id: appListHeader
@@ -237,18 +239,44 @@ Item {
                 spacing: 8
 
                 Text {
-                    text: "No Steam data found"
+                    text: emptyMessage()
                     color: palette.text
                     opacity: 0.7
                     font.pixelSize: 16
                     anchors.horizontalCenter: parent.horizontalCenter
+
+                    function emptyMessage() {
+                        switch (AppManager.model.filter) {
+                        case 0: // All
+                            return "No Steam data found";
+                        case 1: // HasData
+                            return "No games with data found";
+                        case 2: // Steam
+                            return "No Steam games found";
+                        case 3: // NonSteam
+                            return "No non-Steam games found";
+                        case 4: // Orphan
+                            return "No orphaned entries found";
+                        }
+
+                        return "No data found";
+                    }
                 }
 
                 Text {
-                    text: "Try rescanning your libraries"
+                    text: emptySubMessage()
                     color: palette.text
                     opacity: 0.5
                     font.pixelSize: 12
+
+                    function emptySubMessage() {
+                        switch (AppManager.model.filter) {
+                        case 0:
+                            return "Try rescanning your libraries";
+                        default:
+                            return "Try rescanning your libraries or changing the filter";
+                        }
+                    }
                 }
             }
         }

@@ -97,7 +97,7 @@ private:
     QVector<AppInfo> m_allApps;
     QVector<AppInfo> m_apps;
     QSet<QString> m_selectedApps;
-    Filter m_filter = Orphan;
+    Filter m_filter = All;
     SortBy m_sortBy = Name;
     bool m_sortDescending = false;
     void rebuild();
