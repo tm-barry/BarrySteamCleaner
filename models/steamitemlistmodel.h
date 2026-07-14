@@ -83,6 +83,8 @@ public:
     bool selectedHasCompatData() const;
     qulonglong selectedShaderSize() const;
     bool selectedHasShaderCache() const;
+    QStringList selectedCompatDataPaths() const;
+    QStringList selectedShaderCachePaths() const;
 
 signals:
     void filterChanged();

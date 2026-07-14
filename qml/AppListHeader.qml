@@ -18,7 +18,7 @@ Rectangle {
 
             property bool allSelected: AppManager.model.selectedCount === AppManager.model.count
 
-            enabled: !AppManager.scanning
+            enabled: !AppManager.busy
             iconKind: allSelected ? "\uf147" : "\uf0c8"
             ToolTip.text: allSelected ? "Deselect all" : "Select all"
             ToolTip.visible: hovered && enabled
@@ -34,7 +34,7 @@ Rectangle {
 
         ComboBox {
             id: filterBox
-            enabled: !AppManager.scanning
+            enabled: !AppManager.busy
             model: ["All", "Has Data", "Steam", "Non-Steam", "Orphan"]
             currentIndex: AppManager.model.filter
             onCurrentIndexChanged: AppManager.model.filter = currentIndex
@@ -46,7 +46,7 @@ Rectangle {
 
         ComboBox {
             id: sortByBox
-            enabled: !AppManager.scanning
+            enabled: !AppManager.busy
             model: ["Name", "AppId", "Compat Size", "Shader Size"]
             currentIndex: AppManager.model.sortBy
             onCurrentIndexChanged: AppManager.model.sortBy = currentIndex
@@ -60,7 +60,7 @@ Rectangle {
             iconKind: AppManager.model.sortDescending ? "\uf063" : "\uf062"
             ToolTip.text: AppManager.model.sortDescending ? "Sort descending" : "Sort ascending"
             ToolTip.visible: hovered && enabled
-            enabled: !AppManager.scanning
+            enabled: !AppManager.busy
             onClicked: {
                 AppManager.model.sortDescending = !AppManager.model.sortDescending;
             }
@@ -74,14 +74,14 @@ Rectangle {
             iconKind: "\uf021"
             ToolTip.text: "Rescan Steam libraries"
             ToolTip.visible: hovered && enabled
-            enabled: !AppManager.scanning
+            enabled: !AppManager.busy
             onClicked: AppManager.scan()
         }
 
         IconButton {
             id: hamburgerButton
             iconKind: "\uf0c9"
-            enabled: !AppManager.scanning
+            enabled: !AppManager.busy
 
             property bool ignoreClick: false
 

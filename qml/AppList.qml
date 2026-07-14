@@ -2,8 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 
+import "utils"
+
 Item {
     Component.onCompleted: AppManager.scan()
+
+    FormatterUtil { id: formatter }
 
     AppListHeader {
         id: appListHeader
@@ -154,7 +158,7 @@ Item {
                             rowSpacing: 4
 
                             Text {
-                                text: formatBytes(compatSize)
+                                text: formatter.formatBytes(compatSize)
                                 color: palette.text
                                 opacity: hasCompatData ? 1 : 0.5
                                 font.pixelSize: 14
@@ -179,7 +183,7 @@ Item {
                                 ToolTip.text: "Open compatdata"
                                 ToolTip.visible: hovered && enabled
 
-                                enabled: !AppManager.scanning && hasCompatData
+                                enabled: !AppManager.busy && hasCompatData
 
                                 onClicked: {
                                     AppManager.openFolder(compatDataPath);
@@ -187,7 +191,7 @@ Item {
                             }
 
                             Text {
-                                text: formatBytes(shaderSize)
+                                text: formatter.formatBytes(shaderSize)
                                 color: palette.text
                                 opacity: hasShaderCache ? 1 : 0.5
                                 font.pixelSize: 14
@@ -212,7 +216,7 @@ Item {
                                 ToolTip.text: "Open shadercache"
                                 ToolTip.visible: hovered && enabled
 
-                                enabled: !AppManager.scanning && hasShaderCache
+                                enabled: !AppManager.busy && hasShaderCache
 
                                 onClicked: {
                                     AppManager.openFolder(shaderCachePath);
@@ -226,7 +230,7 @@ Item {
 
         Item {
             anchors.fill: parent
-            visible: !AppManager.scanning && list.count === 0
+            visible: !AppManager.busy && list.count === 0
 
             Column {
                 anchors.centerIn: parent
@@ -252,37 +256,5 @@ Item {
 
     AppListFooter {
         id: appListFooter
-    }
-
-    Item {
-        anchors.fill: parent
-        z: 999
-        visible: AppManager.scanning
-
-        Rectangle {
-            anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.4)
-        }
-
-        BusyIndicator {
-            anchors.centerIn: parent
-            running: true
-            width: 64
-            height: 64
-        }
-    }
-
-    // ----------------------------
-    // Helpers
-    // ----------------------------
-    function formatBytes(bytes) {
-        if (!bytes || bytes === 0)
-            return "0 B";
-
-        const k = 1024;
-        const sizes = ["B", "KB", "MB", "GB", "TB"];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-        return (bytes / Math.pow(k, i)).toFixed(1) + " " + sizes[i];
     }
 }

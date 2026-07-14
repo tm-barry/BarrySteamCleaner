@@ -333,3 +333,33 @@ bool SteamItemListModel::selectedHasShaderCache() const
 
     return false;
 }
+
+QStringList SteamItemListModel::selectedCompatDataPaths() const
+{
+    QStringList paths;
+
+    for (const auto &app : std::as_const(m_allApps)) {
+        if (m_selectedApps.contains(app.appId) &&
+            app.hasCompatData()) {
+
+            paths.append(app.compatDataPath);
+        }
+    }
+
+    return paths;
+}
+
+QStringList SteamItemListModel::selectedShaderCachePaths() const
+{
+    QStringList paths;
+
+    for (const auto &app : std::as_const(m_allApps)) {
+        if (m_selectedApps.contains(app.appId) &&
+            app.hasShaderCache()) {
+
+            paths.append(app.shaderCachePath);
+        }
+    }
+
+    return paths;
+}

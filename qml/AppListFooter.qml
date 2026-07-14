@@ -1,6 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Dialogs
+
+import "utils"
 
 Rectangle {
     property bool hasSelection: AppManager.model.selectedCount > 0
@@ -15,6 +18,10 @@ Rectangle {
 
     color: palette.window
     clip: true
+
+    FormatterUtil {
+        id: formatter
+    }
 
     Behavior on height {
         NumberAnimation {
@@ -60,38 +67,153 @@ Rectangle {
 
             DeleteCard {
                 text: "/compatdata"
-                sizeText: formatBytes(AppManager.model.selectedCompatSize)
+                sizeText: formatter.formatBytes(AppManager.model.selectedCompatSize)
 
                 enabled: AppManager.model.selectedHasCompatData
 
                 onClicked: {
-                    // TODO
-                    // AppManager.deleteSelectedCompatData()
+                    deleteSelected('compat');
                 }
             }
 
             DeleteCard {
                 text: "/shadercache"
-                sizeText: formatBytes(AppManager.model.selectedShaderSize)
+                sizeText: formatter.formatBytes(AppManager.model.selectedShaderSize)
 
                 enabled: AppManager.model.selectedHasShaderCache
 
                 onClicked: {
-                    // TODO
-                    // AppManager.deleteSelectedShaderCache()
+                    deleteSelected('shader');
                 }
             }
         }
     }
 
-    function formatBytes(bytes) {
-        if (!bytes || bytes === 0)
-            return "0 B";
+    Dialog {
+        id: deleteDialog
 
-        const k = 1024;
-        const sizes = ["B", "KB", "MB", "GB", "TB"];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        property string deleteKind: ""
+        property string message: ""
+        property string deleteSize: ""
 
-        return (bytes / Math.pow(k, i)).toFixed(1) + " " + sizes[i];
+        modal: true
+        focus: true
+        title: ""
+        width: 420
+        parent: Overlay.overlay
+        anchors.centerIn: Overlay.overlay
+
+        contentItem: Column {
+            width: deleteDialog.width - 32
+            spacing: 12
+
+            Text {
+                width: parent.width
+                text: deleteDialog.message
+                wrapMode: Text.WordWrap
+                color: palette.text
+            }
+
+            Text {
+                width: parent.width
+                text: qsTr("Size to delete: ") + deleteDialog.deleteSize
+                color: palette.text
+                opacity: 0.7
+                font.pixelSize: 13
+            }
+        }
+
+        footer: Item {
+            implicitHeight: buttons.implicitHeight + 12
+
+            RowLayout {
+                id: buttons
+
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.bottomMargin: 12
+
+                spacing: 8
+
+                Button {
+                    onClicked: deleteDialog.reject()
+
+                    contentItem: RowLayout {
+                        spacing: 6
+
+                        Icon {
+                            iconKind: "\uf00d"
+                            iconSize: 12
+                        }
+
+                        Text {
+                            text: qsTr("Cancel")
+                            color: parent.parent.palette.buttonText
+                            font.pixelSize: 14
+                        }
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Button {
+                    onClicked: deleteDialog.accept()
+
+                    contentItem: RowLayout {
+                        spacing: 6
+
+                        Icon {
+                            iconKind: "\uf00c"
+                            iconSize: 12
+                        }
+
+                        Text {
+                            text: qsTr("Yes")
+                            color: parent.parent.palette.buttonText
+                            font.pixelSize: 14
+                        }
+                    }
+                }
+            }
+        }
+
+        onAccepted: {
+            switch (deleteKind) {
+            case "compat":
+                AppManager.deleteSelectedCompatData();
+                break;
+            case "shader":
+                AppManager.deleteSelectedShaderCache();
+                break;
+            }
+
+            deleteKind = "";
+        }
+
+        onRejected: {
+            deleteKind = "";
+        }
+    }
+
+    function deleteSelected(kind) {
+        deleteDialog.deleteKind = kind;
+
+        switch (kind) {
+        case "compat":
+            deleteDialog.title = qsTr("Delete compatdata");
+            deleteDialog.message = qsTr("Delete the selected compatdata folders? This will remove Proton compatibility data for these games and cannot be undone.");
+            deleteDialog.deleteSize = formatter.formatBytes(AppManager.model.selectedCompatSize);
+            break;
+        case "shader":
+            deleteDialog.title = qsTr("Delete shadercache");
+            deleteDialog.message = qsTr("Delete the selected shadercache folders? This will remove cached shaders and may cause games to rebuild them on the next launch.");
+            deleteDialog.deleteSize = formatter.formatBytes(AppManager.model.selectedShaderSize);
+            break;
+        }
+
+        deleteDialog.open();
     }
 }

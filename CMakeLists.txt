@@ -29,6 +29,7 @@ target_compile_definitions(barrysteamcleaner
 qt_add_qml_module(barrysteamcleaner
     URI BarrySteamCleaner
     QML_FILES
+        qml/utils/FormatterUtil.qml
         qml/About.qml
         qml/AppList.qml
         qml/AppListFooter.qml
