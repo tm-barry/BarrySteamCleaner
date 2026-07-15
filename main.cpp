@@ -4,6 +4,7 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QtQuickControls2/QQuickStyle>
 
 #ifndef APP_VERSION
 #define APP_VERSION "0.0.0"
@@ -12,6 +13,7 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    QQuickStyle::setStyle("Fusion");
     app.setOrganizationName("tm-barry");
     app.setApplicationName("BarrySteamCleaner");
     app.setApplicationVersion(APP_VERSION);

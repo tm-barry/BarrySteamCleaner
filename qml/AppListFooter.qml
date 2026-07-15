@@ -98,14 +98,17 @@ Rectangle {
 
         modal: true
         focus: true
-        title: ""
+        title: qsTr("Confirm Delete")
+
         width: 420
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
 
+        standardButtons: Dialog.Cancel | Dialog.Yes
+
         contentItem: Column {
-            width: deleteDialog.width - 32
             spacing: 12
+            width: deleteDialog.availableWidth
 
             Text {
                 width: parent.width
@@ -120,63 +123,6 @@ Rectangle {
                 color: palette.text
                 opacity: 0.7
                 font.pixelSize: 13
-            }
-        }
-
-        footer: Item {
-            implicitHeight: buttons.implicitHeight + 12
-
-            RowLayout {
-                id: buttons
-
-                anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
-                anchors.bottomMargin: 12
-
-                spacing: 8
-
-                Button {
-                    onClicked: deleteDialog.reject()
-
-                    contentItem: RowLayout {
-                        spacing: 6
-
-                        Icon {
-                            iconKind: "\uf00d"
-                            iconSize: 12
-                        }
-
-                        Text {
-                            text: qsTr("Cancel")
-                            color: parent.parent.palette.buttonText
-                            font.pixelSize: 14
-                        }
-                    }
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                Button {
-                    onClicked: deleteDialog.accept()
-
-                    contentItem: RowLayout {
-                        spacing: 6
-
-                        Icon {
-                            iconKind: "\uf00c"
-                            iconSize: 12
-                        }
-
-                        Text {
-                            text: qsTr("Yes")
-                            color: parent.parent.palette.buttonText
-                            font.pixelSize: 14
-                        }
-                    }
-                }
             }
         }
 

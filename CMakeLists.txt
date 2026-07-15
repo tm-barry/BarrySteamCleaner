@@ -4,7 +4,7 @@ project(BarrySteamCleaner VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick Core QuickControls2 QuickDialogs2 Gui)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -61,7 +61,7 @@ set_target_properties(barrysteamcleaner PROPERTIES
 )
 
 target_link_libraries(barrysteamcleaner
-    PRIVATE Qt6::Quick
+    PRIVATE Qt6::Quick Qt6::Core Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Gui
 )
 
 install(TARGETS barrysteamcleaner

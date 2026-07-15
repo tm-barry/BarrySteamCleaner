@@ -3,11 +3,14 @@ import QtQuick.Layouts
 import QtQuick.Controls
 
 Rectangle {
+    id: header
     height: 48
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
     color: palette.window
+
+    property int controlHeight: 32
 
     RowLayout {
         anchors.fill: parent
@@ -22,6 +25,8 @@ Rectangle {
             iconKind: allSelected ? "\uf147" : "\uf0c8"
             ToolTip.text: allSelected ? "Deselect all" : "Select all"
             ToolTip.visible: hovered && enabled
+            implicitWidth: 32
+            implicitHeight: header.controlHeight
 
             onClicked: {
                 if (!allSelected) {
@@ -39,6 +44,7 @@ Rectangle {
             currentIndex: AppManager.model.filter
             onCurrentIndexChanged: AppManager.model.filter = currentIndex
 
+            Layout.preferredHeight: header.controlHeight
             Layout.preferredWidth: 110
             Layout.maximumWidth: Layout.preferredWidth
             Layout.minimumWidth: Layout.preferredWidth
@@ -51,6 +57,7 @@ Rectangle {
             currentIndex: AppManager.model.sortBy
             onCurrentIndexChanged: AppManager.model.sortBy = currentIndex
 
+            Layout.preferredHeight: header.controlHeight
             Layout.preferredWidth: 115
             Layout.maximumWidth: Layout.preferredWidth
             Layout.minimumWidth: Layout.preferredWidth
@@ -61,6 +68,9 @@ Rectangle {
             ToolTip.text: AppManager.model.sortDescending ? "Sort descending" : "Sort ascending"
             ToolTip.visible: hovered && enabled
             enabled: !AppManager.busy
+            implicitWidth: 32
+            implicitHeight: header.controlHeight
+
             onClicked: {
                 AppManager.model.sortDescending = !AppManager.model.sortDescending;
             }
@@ -75,12 +85,17 @@ Rectangle {
             ToolTip.text: "Rescan Steam libraries"
             ToolTip.visible: hovered && enabled
             enabled: !AppManager.busy
+            implicitWidth: 32
+            implicitHeight: header.controlHeight
+
             onClicked: AppManager.scan()
         }
 
         IconButton {
             id: hamburgerButton
             iconKind: "\uf0c9"
+            implicitWidth: 32
+            implicitHeight: header.controlHeight
             enabled: !AppManager.busy
 
             property bool ignoreClick: false
