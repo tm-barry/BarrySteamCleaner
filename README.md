@@ -14,6 +14,12 @@
 	<img alt="logo" src="assets/images/barrysteamcleaner-main.png">
 </p>
 
+## Build AppImage
+
+```bash
+./package_appimage.sh
+```
+
 ## License
 
 BarrySteamCleaner is licensed under the MIT license.
