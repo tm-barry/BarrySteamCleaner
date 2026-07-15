@@ -8,6 +8,12 @@
         BarrySteamCleaner is a lightweight Qt app that helps you manage and clean up Steam's shadercache and compatdata directories to reclaim disk space.
 </p>
 
+## Screenshots
+
+<p align="center">
+	<img alt="logo" src="assets/images/barrysteamcleaner-main.png">
+</p>
+
 ## License
 
 BarrySteamCleaner is licensed under the MIT license.
