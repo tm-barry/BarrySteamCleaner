@@ -1,0 +1,101 @@
+import { AboutSlint, Button, Palette } from "std-widgets.slint";
+import { AppState } from "state.slint";
+import { ModalOverlay } from "widgets.slint";
+
+export enum DeleteKind { none, compat, shader }
+
+export component ConfirmDeleteDialog inherits ModalOverlay {
+    in property <DeleteKind> kind;
+
+    callback accepted();
+    callback rejected();
+
+    Text {
+        text: root.kind == DeleteKind.compat ? "Delete compatdata" : "Delete shadercache";
+        font-size: 18px;
+        font-weight: 700;
+        color: Palette.foreground;
+    }
+
+    Text {
+        text: root.kind == DeleteKind.compat
+            ? "Delete the selected compatdata folders? This will remove Proton compatibility data (including any save games stored in the prefix) for these games and cannot be undone."
+            : "Delete the selected shadercache folders? This will remove cached shaders and may cause games to rebuild them on the next launch.";
+        wrap: word-wrap;
+        color: Palette.foreground;
+    }
+
+    Text {
+        text: "Size to delete: " + (root.kind == DeleteKind.compat ? AppState.selected-compat-size : AppState.selected-shader-size);
+        font-size: 13px;
+        color: Palette.foreground;
+        opacity: 0.7;
+    }
+
+    HorizontalLayout {
+        alignment: end;
+        spacing: 8px;
+
+        Button {
+            text: "Cancel";
+            clicked => { root.rejected(); }
+        }
+
+        Button {
+            text: "Delete";
+            primary: true;
+            clicked => { root.accepted(); }
+        }
+    }
+}
+
+export component AboutDialog inherits ModalOverlay {
+    callback closed();
+
+    card-width: 400px;
+
+    Image {
+        source: @image-url("../assets/icons/barrysteamcleaner.svg");
+        height: 128px;
+        image-fit: contain;
+    }
+
+    Text {
+        text: AppState.app-name;
+        font-size: 24px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        color: Palette.foreground;
+    }
+
+    Text {
+        text: AppState.app-version;
+        font-size: 16px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        color: Palette.foreground;
+        opacity: 0.6;
+    }
+
+    Text {
+        text: "BarrySteamCleaner is a lightweight app that helps you manage and clean up Steam's shadercache and compatdata directories to reclaim disk space.";
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        color: Palette.foreground;
+    }
+
+    // Required attribution under the Slint royalty-free license.
+    AboutSlint {
+        height: 90px;
+    }
+
+    HorizontalLayout {
+        alignment: end;
+
+        Button {
+            text: "OK";
+            primary: true;
+            clicked => { root.closed(); }
+        }
+    }
+}

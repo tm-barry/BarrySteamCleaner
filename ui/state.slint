@@ -1,0 +1,69 @@
+// Shared state between Rust and the UI (formerly the QML `AppManager` singleton).
+
+export struct AppEntry {
+    app-id: string,
+    name: string,
+    // 0 = Steam, 1 = Non-Steam, 2 = Orphan
+    kind: int,
+    compat-size: string,
+    shader-size: string,
+    has-compat: bool,
+    has-shader: bool,
+    selected: bool,
+}
+
+export global AppState {
+    // List
+    in property <[AppEntry]> apps;
+    in-out property <int> filter-index: 0;
+    in-out property <int> sort-index: 0;
+    in-out property <bool> sort-descending: false;
+
+    // Selection summary
+    in property <int> selected-count;
+    in property <bool> all-selected;
+    in property <string> selected-compat-size: "0 B";
+    in property <string> selected-shader-size: "0 B";
+    in property <bool> selected-has-compat;
+    in property <bool> selected-has-shader;
+
+    // Busy overlay
+    in property <bool> busy;
+    in property <string> busy-message;
+
+    // Error banner (e.g. failed deletes)
+    in-out property <string> error-message;
+
+    // Theme: 0 = follow system, 1 = light, 2 = dark. Saved by Rust on change.
+    in-out property <int> theme: 0;
+    callback theme-changed();
+
+    // About
+    in property <string> app-name: "BarrySteamCleaner";
+    in property <string> app-version;
+
+    callback rescan();
+    callback toggle-selected(app-id: string);
+    callback select-all();
+    callback deselect-all();
+    callback filter-changed();
+    callback sort-changed();
+    callback open-compat(app-id: string);
+    callback open-shader(app-id: string);
+    callback delete-compat();
+    callback delete-shader();
+}
+
+// FontAwesome 6 Solid code points.
+export global Icons {
+    out property <string> square: "\u{f0c8}";
+    out property <string> square-minus: "\u{f147}";
+    out property <string> arrow-up: "\u{f062}";
+    out property <string> arrow-down: "\u{f063}";
+    out property <string> rotate: "\u{f021}";
+    out property <string> bars: "\u{f0c9}";
+    out property <string> folder: "\u{f07b}";
+    out property <string> trash: "\u{f1f8}";
+    out property <string> xmark: "\u{f00d}";
+    out property <string> check: "\u{f00c}";
+}

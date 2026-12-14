@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-if [ $# -lt 1 ]; then
-    echo "Usage: $0 <project_root>"
+if [ $# -lt 2 ]; then
+    echo "Usage: $0 <project_root> <binary>"
     exit 1
 fi
 
@@ -13,6 +13,7 @@ fi
 # --------------------------------------------------
 
 PROJECT_ROOT="$(realpath "$1")"
+BINARY="$(realpath "$2")"
 
 BUILD_DIR="$PROJECT_ROOT/build/AppImage-Release"
 APPDIR="$BUILD_DIR/AppDir"
@@ -20,17 +21,13 @@ APPDIR="$BUILD_DIR/AppDir"
 BIN_NAME="barrysteamcleaner"
 APP_NAME="BarrySteamCleaner"
 
-QT_VERSION="6.10.2"
-QT_ROOT="/opt/Qt/${QT_VERSION}/gcc_64"
-
 
 # --------------------------------------------------
 # Version
 # --------------------------------------------------
 
-APP_VERSION=$(grep "project(BarrySteamCleaner VERSION" \
-    "$PROJECT_ROOT/CMakeLists.txt" \
-    | sed -E 's/.*VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+APP_VERSION=$(grep -m1 '^version = ' "$PROJECT_ROOT/Cargo.toml" \
+    | sed -E 's/version = "([^"]+)"/\1/')
 
 
 if [ -z "$APP_VERSION" ]; then
@@ -43,7 +40,7 @@ echo "================================"
 echo "Building $APP_NAME"
 echo "Version: $APP_VERSION"
 echo "Project: $PROJECT_ROOT"
-echo "Build:   $BUILD_DIR"
+echo "Binary:  $BINARY"
 echo "AppDir:  $APPDIR"
 echo "================================"
 
@@ -52,9 +49,9 @@ echo "================================"
 # Validate files
 # --------------------------------------------------
 
-if [ ! -f "$BUILD_DIR/$BIN_NAME" ]; then
+if [ ! -f "$BINARY" ]; then
     echo "Error: Binary not found:"
-    echo "  $BUILD_DIR/$BIN_NAME"
+    echo "  $BINARY"
     exit 1
 fi
 
@@ -77,18 +74,8 @@ rsync -a --delete \
     "$PROJECT_ROOT/AppDir/" \
     "$APPDIR/"
 
-
-# --------------------------------------------------
-# Copy application
-# --------------------------------------------------
-
-echo "Copying binary..."
-
 mkdir -p "$APPDIR/usr/bin"
-
-cp \
-    "$BUILD_DIR/$BIN_NAME" \
-    "$APPDIR/usr/bin/"
+cp "$BINARY" "$APPDIR/usr/bin/$BIN_NAME"
 
 
 # --------------------------------------------------
@@ -113,45 +100,17 @@ sed -i \
 
 
 # --------------------------------------------------
-# linuxdeploy environment
-# --------------------------------------------------
-
-echo "Configuring linuxdeploy..."
-
-export QMAKE="$QT_ROOT/bin/qmake"
-
-export EXTRA_PLATFORM_PLUGINS="libqwayland.so"
-
-export EXTRA_QT_MODULES="waylandcompositor"
-
-export QML_SOURCES_PATHS="$PROJECT_ROOT/qml"
-
-export QT_PLUGIN_PATH="$QT_ROOT/plugins"
-
-export DEPLOY_PLATFORM_THEMES=true
-
-
-# --------------------------------------------------
-# Deploy Qt
-# --------------------------------------------------
-
-echo "Running linuxdeploy Qt plugin..."
-
-linuxdeploy \
-    --appdir="$APPDIR" \
-    --plugin qt
-
-
-# --------------------------------------------------
 # Create AppImage
 # --------------------------------------------------
+# No Qt plugin needed: linuxdeploy only bundles the few shared libraries the
+# binary links that aren't on its excludelist (fontconfig, freetype, glibc and
+# the Wayland/X11 libraries winit loads at runtime come from the host).
 
 echo "Creating AppImage..."
 
 cd "$BUILD_DIR"
 
 rm -f "$BUILD_DIR"/*.AppImage
-
 
 linuxdeploy \
     --appdir="$APPDIR" \

@@ -1,0 +1,116 @@
+import { Palette } from "std-widgets.slint";
+import { AppState, Icons } from "state.slint";
+import { Divider, Icon } from "widgets.slint";
+
+component DeleteCard inherits Rectangle {
+    in property <string> folder;
+    in property <string> size-text;
+    in property <bool> enabled;
+
+    callback clicked();
+
+    width: 250px;
+    height: 34px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: touch.has-hover && enabled ? Palette.alternate-background.brighter(0.1) : Palette.alternate-background;
+    opacity: enabled ? 1 : 0.5;
+
+    animate background { duration: 100ms; }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+
+        Icon {
+            icon: Icons.trash;
+            size: 12px;
+            color: #d9534f;
+        }
+
+        Text {
+            text: "Delete";
+            font-size: 12px;
+            font-weight: 700;
+            color: Palette.foreground;
+            vertical-alignment: center;
+        }
+
+        Text {
+            text: root.folder;
+            font-size: 12px;
+            color: Palette.foreground;
+            opacity: 0.65;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+
+        Text {
+            text: root.size-text;
+            font-size: 13px;
+            font-weight: 700;
+            color: Palette.foreground;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component Footer inherits Rectangle {
+    callback delete-compat-requested();
+    callback delete-shader-requested();
+
+    property <bool> has-selection: AppState.selected-count > 0;
+
+    height: has-selection ? 96px : 0px;
+    opacity: has-selection ? 1 : 0;
+    clip: true;
+    background: Palette.background;
+
+    animate height { duration: 150ms; easing: cubic-bezier(0.33, 1, 0.68, 1); }
+    animate opacity { duration: 100ms; }
+
+    Divider {
+        y: 0;
+        width: parent.width;
+    }
+
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 12px;
+
+        Text {
+            text: AppState.selected-count + " selected";
+            font-size: 14px;
+            color: Palette.foreground;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+
+        VerticalLayout {
+            spacing: 6px;
+            alignment: center;
+
+            DeleteCard {
+                folder: "/compatdata";
+                size-text: AppState.selected-compat-size;
+                enabled: AppState.selected-has-compat && !AppState.busy;
+                clicked => { root.delete-compat-requested(); }
+            }
+
+            DeleteCard {
+                folder: "/shadercache";
+                size-text: AppState.selected-shader-size;
+                enabled: AppState.selected-has-shader && !AppState.busy;
+                clicked => { root.delete-shader-requested(); }
+            }
+        }
+    }
+}
