@@ -2,6 +2,7 @@
 
 mod apps;
 mod names;
+mod settings;
 mod steam;
 
 use std::cell::RefCell;
@@ -292,6 +293,21 @@ fn main() -> Result<(), slint::PlatformError> {
     let state = ui.global::<AppState>();
 
     state.set_app_version(SharedString::from(env!("CARGO_PKG_VERSION")));
+
+    // Theme: restore the saved choice, save whenever the menu changes it.
+    state.set_theme(settings::Settings::load().theme.as_index());
+    let c = ctrl.clone();
+    state.on_theme_changed(move || {
+        let Some(index) = c.with_state(|s| s.get_theme()) else {
+            return;
+        };
+        let settings = settings::Settings {
+            theme: settings::Theme::from_index(index),
+        };
+        if let Err(e) = settings.save() {
+            c.show_error(format!("Could not save settings: {e}"));
+        }
+    });
 
     let c = ctrl.clone();
     state.on_rescan(move || c.scan());

@@ -1,6 +1,6 @@
 import { ComboBox, Palette } from "std-widgets.slint";
 import { AppState, Icons } from "state.slint";
-import { IconButton, Divider } from "widgets.slint";
+import { IconButton, Divider, MenuEntry, MenuLabel } from "widgets.slint";
 
 export component Header inherits VerticalLayout {
     callback about();
@@ -69,9 +69,9 @@ export component Header inherits VerticalLayout {
                 clicked => { menu.show(); }
 
                 menu := PopupWindow {
-                    x: parent.width - 140px;
+                    x: parent.width - 160px;
                     y: parent.height + 5px;
-                    width: 140px;
+                    width: 160px;
 
                     Rectangle {
                         background: Palette.background;
@@ -84,21 +84,26 @@ export component Header inherits VerticalLayout {
                         VerticalLayout {
                             padding: 4px;
 
-                            Rectangle {
-                                height: 30px;
-                                border-radius: 4px;
-                                background: about-touch.has-hover ? Palette.accent-background.transparentize(0.6) : transparent;
+                            MenuLabel { text: "Theme"; }
 
-                                about-touch := TouchArea {
-                                    clicked => { root.about(); }
+                            for option[index] in ["System", "Light", "Dark"]: MenuEntry {
+                                text: option;
+                                checkable: true;
+                                checked: AppState.theme == index;
+                                clicked => {
+                                    AppState.theme = index;
+                                    AppState.theme-changed();
                                 }
+                            }
 
-                                Text {
-                                    x: 10px;
-                                    text: "About";
-                                    color: Palette.foreground;
-                                    vertical-alignment: center;
-                                }
+                            Divider {
+                                height: 1px;
+                            }
+
+                            MenuEntry {
+                                text: "About";
+                                checkable: true;
+                                clicked => { root.about(); }
                             }
                         }
                     }

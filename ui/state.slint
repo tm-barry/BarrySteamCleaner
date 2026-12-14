@@ -34,6 +34,10 @@ export global AppState {
     // Error banner (e.g. failed deletes)
     in-out property <string> error-message;
 
+    // Theme: 0 = follow system, 1 = light, 2 = dark. Saved by Rust on change.
+    in-out property <int> theme: 0;
+    callback theme-changed();
+
     // About
     in property <string> app-name: "BarrySteamCleaner";
     in property <string> app-version;
@@ -61,4 +65,5 @@ export global Icons {
     out property <string> folder: "\u{f07b}";
     out property <string> trash: "\u{f1f8}";
     out property <string> xmark: "\u{f00d}";
+    out property <string> check: "\u{f00c}";
 }

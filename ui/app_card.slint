@@ -51,7 +51,8 @@ export component AppCard inherits Rectangle {
     border-radius: 10px;
     border-width: 1px;
     border-color: entry.selected ? Palette.accent-background.darker(0.15) : Palette.border;
-    background: entry.selected ? Palette.accent-background.darker(0.35).transparentize(0.4)
+    // A translucent accent tint keeps text readable in both light and dark themes.
+    background: entry.selected ? Palette.accent-background.transparentize(0.72)
         : touch.has-hover ? Palette.alternate-background.brighter(0.1)
         : Palette.alternate-background;
 

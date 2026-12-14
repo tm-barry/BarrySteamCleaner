@@ -45,6 +45,17 @@ export component AppWindow inherits Window {
     background: Palette.background;
 
     property <DeleteKind> pending-delete: DeleteKind.none;
+
+    // Theme: drive the std-widgets palette from AppState.theme.
+    property <int> theme: AppState.theme;
+    changed theme => { root.apply-theme(); }
+    init => { root.apply-theme(); }
+
+    function apply-theme() {
+        Palette.color-scheme = AppState.theme == 1 ? ColorScheme.light
+            : AppState.theme == 2 ? ColorScheme.dark
+            : ColorScheme.unknown;
+    }
     property <bool> show-about: false;
 
     // Content column, capped at 900px wide and centred.
