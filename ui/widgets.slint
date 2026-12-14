@@ -1,0 +1,87 @@
+import { Palette } from "std-widgets.slint";
+import "../assets/fonts/fa-6-solid-900.otf";
+
+export component Icon inherits Text {
+    in property <string> icon;
+    in property <length> size: 16px;
+
+    text: icon;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: size;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+    color: Palette.foreground;
+}
+
+export component IconButton inherits Rectangle {
+    in property <string> icon;
+    in property <length> icon-size: 16px;
+    in property <string> tooltip;
+    in property <bool> enabled: true;
+
+    callback clicked();
+
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: !enabled ? Palette.control-background.transparentize(0.5)
+        : touch.pressed ? Palette.control-background.darker(0.15)
+        : touch.has-hover ? Palette.control-background.brighter(0.15)
+        : Palette.control-background;
+
+    animate background { duration: 100ms; }
+
+    Icon {
+        icon: root.icon;
+        size: root.icon-size;
+        color: root.enabled ? Palette.control-foreground : Palette.control-foreground.transparentize(0.6);
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    if root.tooltip != "" && root.enabled: Tooltip {
+        text: @markdown("\{root.tooltip}");
+    }
+}
+
+// Thin divider line.
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Palette.foreground.transparentize(0.88);
+}
+
+// Dims the window and blocks clicks behind it; content is centred in a card.
+export component ModalOverlay inherits Rectangle {
+    in property <length> card-width: 420px;
+
+    background: #00000066;
+
+    TouchArea {
+        // Swallow clicks so nothing underneath reacts.
+    }
+
+    Rectangle {
+        width: min(root.card-width, root.width - 32px);
+        height: self.preferred-height;
+        border-radius: 10px;
+        background: Palette.background;
+        border-width: 1px;
+        border-color: Palette.border;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000055;
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+
+            @children
+        }
+    }
+}

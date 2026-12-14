@@ -1,0 +1,146 @@
+import { ListView, Palette, Spinner, Button } from "std-widgets.slint";
+import { AppState, AppEntry, Icons } from "state.slint";
+import { Header } from "header.slint";
+import { Footer } from "footer.slint";
+import { AppCard } from "app_card.slint";
+import { ConfirmDeleteDialog, AboutDialog, DeleteKind } from "dialogs.slint";
+import { ModalOverlay, IconButton } from "widgets.slint";
+
+export { AppState, AppEntry }
+
+component EmptyState inherits VerticalLayout {
+    alignment: center;
+    spacing: 8px;
+
+    Text {
+        text: AppState.filter-index == 1 ? "No games with data found"
+            : AppState.filter-index == 2 ? "No Steam games found"
+            : AppState.filter-index == 3 ? "No non-Steam games found"
+            : AppState.filter-index == 4 ? "No orphaned entries found"
+            : "No Steam data found";
+        font-size: 16px;
+        color: Palette.foreground;
+        opacity: 0.7;
+        horizontal-alignment: center;
+    }
+
+    Text {
+        text: AppState.filter-index == 0
+            ? "Try rescanning your libraries"
+            : "Try rescanning your libraries or changing the filter";
+        font-size: 12px;
+        color: Palette.foreground;
+        opacity: 0.5;
+        horizontal-alignment: center;
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "BarrySteamCleaner";
+    icon: @image-url("../assets/icons/barrysteamcleaner.svg");
+    preferred-width: 540px;
+    preferred-height: 680px;
+    min-width: 480px;
+    min-height: 480px;
+    background: Palette.background;
+
+    property <DeleteKind> pending-delete: DeleteKind.none;
+    property <bool> show-about: false;
+
+    // Content column, capped at 900px wide and centred.
+    VerticalLayout {
+        width: min(root.width, 900px);
+        height: root.height;
+        x: (root.width - self.width) / 2;
+        y: 0;
+
+        Header {
+            about => { root.show-about = true; }
+        }
+
+        // Error banner
+        if AppState.error-message != "": Rectangle {
+            background: #d9534f33;
+            border-color: #d9534f;
+            border-width: 1px;
+
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 8px;
+
+                Text {
+                    text: AppState.error-message;
+                    wrap: word-wrap;
+                    color: Palette.foreground;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+
+                IconButton {
+                    icon: Icons.xmark;
+                    icon-size: 12px;
+                    width: 24px;
+                    height: 24px;
+                    clicked => { AppState.error-message = ""; }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+
+            ListView {
+                for entry in AppState.apps: Rectangle {
+                    height: 97px;
+
+                    AppCard {
+                        x: 8px;
+                        y: 5px;
+                        width: parent.width - 16px;
+                        entry: entry;
+                    }
+                }
+            }
+
+            if !AppState.busy && AppState.apps.length == 0: EmptyState { }
+        }
+
+        Footer {
+            delete-compat-requested => { root.pending-delete = DeleteKind.compat; }
+            delete-shader-requested => { root.pending-delete = DeleteKind.shader; }
+        }
+    }
+
+    if root.pending-delete != DeleteKind.none: ConfirmDeleteDialog {
+        kind: root.pending-delete;
+        accepted => {
+            if root.pending-delete == DeleteKind.compat {
+                AppState.delete-compat();
+            } else {
+                AppState.delete-shader();
+            }
+            root.pending-delete = DeleteKind.none;
+        }
+        rejected => { root.pending-delete = DeleteKind.none; }
+    }
+
+    if root.show-about: AboutDialog {
+        closed => { root.show-about = false; }
+    }
+
+    // Busy overlay
+    if AppState.busy: ModalOverlay {
+        card-width: 280px;
+
+        Spinner {
+            indeterminate: true;
+            height: 64px;
+        }
+
+        Text {
+            text: AppState.busy-message;
+            horizontal-alignment: center;
+            color: Palette.foreground;
+        }
+    }
+}

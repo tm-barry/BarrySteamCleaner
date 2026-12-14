@@ -1,0 +1,111 @@
+import { ComboBox, Palette } from "std-widgets.slint";
+import { AppState, Icons } from "state.slint";
+import { IconButton, Divider } from "widgets.slint";
+
+export component Header inherits VerticalLayout {
+    callback about();
+
+    Rectangle {
+        height: 48px;
+        background: Palette.background;
+
+        HorizontalLayout {
+            padding: 8px;
+            spacing: 6px;
+
+            IconButton {
+                icon: AppState.all-selected ? Icons.square-minus : Icons.square;
+                tooltip: AppState.all-selected ? "Deselect all" : "Select all";
+                enabled: !AppState.busy;
+                clicked => {
+                    if AppState.all-selected {
+                        AppState.deselect-all();
+                    } else {
+                        AppState.select-all();
+                    }
+                }
+            }
+
+            ComboBox {
+                width: 120px;
+                enabled: !AppState.busy;
+                model: ["All", "Has Data", "Steam", "Non-Steam", "Orphan"];
+                current-index <=> AppState.filter-index;
+                selected => { AppState.filter-changed(); }
+            }
+
+            ComboBox {
+                width: 130px;
+                enabled: !AppState.busy;
+                model: ["Name", "AppId", "Compat Size", "Shader Size"];
+                current-index <=> AppState.sort-index;
+                selected => { AppState.sort-changed(); }
+            }
+
+            IconButton {
+                icon: AppState.sort-descending ? Icons.arrow-down : Icons.arrow-up;
+                tooltip: AppState.sort-descending ? "Sort descending" : "Sort ascending";
+                enabled: !AppState.busy;
+                clicked => {
+                    AppState.sort-descending = !AppState.sort-descending;
+                    AppState.sort-changed();
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+
+            IconButton {
+                icon: Icons.rotate;
+                tooltip: "Rescan Steam libraries";
+                enabled: !AppState.busy;
+                clicked => { AppState.rescan(); }
+            }
+
+            IconButton {
+                icon: Icons.bars;
+                enabled: !AppState.busy;
+                clicked => { menu.show(); }
+
+                menu := PopupWindow {
+                    x: parent.width - 140px;
+                    y: parent.height + 5px;
+                    width: 140px;
+
+                    Rectangle {
+                        background: Palette.background;
+                        border-radius: 6px;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        drop-shadow-blur: 8px;
+                        drop-shadow-color: #00000044;
+
+                        VerticalLayout {
+                            padding: 4px;
+
+                            Rectangle {
+                                height: 30px;
+                                border-radius: 4px;
+                                background: about-touch.has-hover ? Palette.accent-background.transparentize(0.6) : transparent;
+
+                                about-touch := TouchArea {
+                                    clicked => { root.about(); }
+                                }
+
+                                Text {
+                                    x: 10px;
+                                    text: "About";
+                                    color: Palette.foreground;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Divider { }
+}

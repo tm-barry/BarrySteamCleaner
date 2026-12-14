@@ -1,0 +1,39 @@
+[package]
+name = "barrysteamcleaner"
+version = "1.0.0-beta.1"
+edition = "2024"
+description = "Clean up Steam shadercache and compatdata directories to reclaim disk space"
+license = "MIT"
+repository = "https://github.com/tm-barry/BarrySteamCleaner"
+
+[dependencies]
+futures-channel = "0.3"
+open = "5"
+serde_json = "1"
+steamlocate = "2.1"
+# TLS through rustls + ring: compiled in statically, no system OpenSSL/aws-lc needed.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+
+# Software renderer only: ~25 MB RSS vs ~100 MB with OpenGL (femtovg), looks the
+# same for this UI, and avoids depending on the system's GL drivers.
+[dependencies.slint]
+version = "1.19"
+default-features = false
+features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-software",
+    "accessibility",
+]
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

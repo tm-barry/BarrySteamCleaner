@@ -1,0 +1,143 @@
+import { Palette } from "std-widgets.slint";
+import { AppEntry, AppState, Icons } from "state.slint";
+import { IconButton } from "widgets.slint";
+
+// One row of storage info: "1.2 GB  /compatdata  [folder]"
+component StorageRow inherits HorizontalLayout {
+    in property <string> size-text;
+    in property <string> label;
+    in property <bool> has-data;
+    in property <string> tooltip;
+
+    callback open();
+
+    spacing: 6px;
+    alignment: end;
+
+    Text {
+        text: root.size-text;
+        font-size: 14px;
+        color: Palette.foreground;
+        opacity: root.has-data ? 1 : 0.5;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        min-width: 64px;
+    }
+
+    Text {
+        text: root.label;
+        font-size: 11px;
+        color: Palette.foreground;
+        opacity: root.has-data ? 0.6 : 0.3;
+        vertical-alignment: center;
+        width: 76px;
+    }
+
+    IconButton {
+        icon: Icons.folder;
+        icon-size: 12px;
+        width: 24px;
+        height: 24px;
+        tooltip: root.tooltip;
+        enabled: !AppState.busy && root.has-data;
+        clicked => { root.open(); }
+    }
+}
+
+export component AppCard inherits Rectangle {
+    in property <AppEntry> entry;
+
+    height: 92px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: entry.selected ? Palette.accent-background.darker(0.15) : Palette.border;
+    background: entry.selected ? Palette.accent-background.darker(0.35).transparentize(0.4)
+        : touch.has-hover ? Palette.alternate-background.brighter(0.1)
+        : Palette.alternate-background;
+
+    touch := TouchArea {
+        clicked => { AppState.toggle-selected(root.entry.app-id); }
+    }
+
+    // Selected accent bar
+    Rectangle {
+        x: 4px;
+        width: root.entry.selected ? 4px : 0px;
+        height: parent.height - 16px;
+        border-radius: 2px;
+        background: Palette.accent-background;
+        animate width { duration: 100ms; }
+    }
+
+    VerticalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 2px;
+
+        name := Text {
+            text: root.entry.name;
+            font-size: 16px;
+            color: Palette.foreground;
+            overflow: elide;
+            height: 22px;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+
+            // App id and type badge
+            VerticalLayout {
+                spacing: 6px;
+                alignment: start;
+
+                Text {
+                    text: root.entry.app-id;
+                    font-size: 12px;
+                    color: Palette.foreground;
+                    opacity: 0.7;
+                }
+
+                HorizontalLayout {
+                    alignment: start;
+
+                    Rectangle {
+                        width: 90px;
+                        height: 18px;
+                        border-radius: 4px;
+                        background: root.entry.kind == 0 ? #2d6cdf : root.entry.kind == 1 ? #4caf50 : #9e9e9e;
+
+                        Text {
+                            text: root.entry.kind == 0 ? "Steam" : root.entry.kind == 1 ? "Non-Steam" : "Orphan";
+                            color: white;
+                            font-size: 11px;
+                        }
+                    }
+                }
+            }
+
+            // compatdata & shadercache
+            VerticalLayout {
+                spacing: 4px;
+                alignment: start;
+
+                StorageRow {
+                    size-text: root.entry.compat-size;
+                    label: "/compatdata";
+                    has-data: root.entry.has-compat;
+                    tooltip: "Open compatdata";
+                    open => { AppState.open-compat(root.entry.app-id); }
+                }
+
+                StorageRow {
+                    size-text: root.entry.shader-size;
+                    label: "/shadercache";
+                    has-data: root.entry.has-shader;
+                    tooltip: "Open shadercache";
+                    open => { AppState.open-shader(root.entry.app-id); }
+                }
+            }
+        }
+    }
+}

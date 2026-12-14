@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=BarrySteamCleaner
-Comment=Lightweight Qt app for cleaning Steam shader caches and compatibility data
+Comment=Lightweight app for cleaning Steam shader caches and compatibility data
 Exec=barrysteamcleaner
 TryExec=barrysteamcleaner
 Icon=barrysteamcleaner
